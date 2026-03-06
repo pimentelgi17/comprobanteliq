@@ -1,0 +1,17 @@
+# entorno virtual
+.venv/
+__pycache__/
+
+# archivos temporales
+storage/uploads/
+storage/**/*.png
+storage/**/*.pdf
+
+# credenciales
+gcp-credentials.json
+.env
+
+# sistema
+.DS_Store
+abrir terminal.txt
+proyecto-ocr-main/

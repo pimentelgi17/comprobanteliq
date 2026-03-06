@@ -1,0 +1,20 @@
+{
+  "pdf": "liquidacionDebitoCredito (10).pdf",
+  "fecha_emision": "01/07/2025",
+  "tipo": "33",
+  "tipo_comprobante": "33",
+  "pv": "",
+  "punto_venta": "",
+  "nro": "330228900260",
+  "numero_comprobante": "330228900260",
+  "neto_105": 2594250.0,
+  "iva_105": 0.0,
+  "deducciones": 23002038.5,
+  "deducciones_total": 23002038.5,
+  "retencion_iva": null,
+  "importe_neto_a_pagar": 2594250.0,
+  "cuit": "30716832054",
+  "cuit_comprador": "30716832054",
+  "denominacion": "ALLARIA AGRONEGOCIOS S. A.",
+  "denominacion_comprador": "ALLARIA AGRONEGOCIOS S. A."
+}

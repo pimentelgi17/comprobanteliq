@@ -1,0 +1,20 @@
+{
+  "pdf": "liquidacion (11).pdf",
+  "fecha_emision": "13/06/2025",
+  "tipo": "33",
+  "tipo_comprobante": "33",
+  "pv": "",
+  "punto_venta": "",
+  "nro": "330228702225",
+  "numero_comprobante": "330228702225",
+  "neto_105": 25696681.92,
+  "iva_105": 2698151.6,
+  "deducciones": 922832.05,
+  "deducciones_total": 922832.05,
+  "retencion_iva": null,
+  "importe_neto_a_pagar": 26020138.94,
+  "cuit": "30613985995",
+  "cuit_comprador": "30613985995",
+  "denominacion": "LARTIRIGOYEN Y CIA S A",
+  "denominacion_comprador": "LARTIRIGOYEN Y CIA S A"
+}

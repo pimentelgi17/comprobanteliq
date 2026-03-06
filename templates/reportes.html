@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Reportes | Pimex Agro{% endblock %}
+{% block body_class %}reportes-page{% endblock %}
+
+{% block content %}
+
+<section class="rpt-hero">
+  <h1>Generar Reportes</h1>
+  <div class="rpt-year-wrap">
+    <select class="rpt-year">
+      <option>Año 2024</option>
+      <option>Año 2023</option>
+    </select>
+  </div>
+</section>
+
+<section class="rpt-cards">
+  <article class="rpt-card grains">
+    <h3>🌾 Reporte de Granos</h3>
+    <p>Análisis de ventas de granos del período.</p>
+    <button>Ver reporte de granos</button>
+  </article>
+
+  <article class="rpt-card cattle">
+    <h3>🐄 Reporte de Hacienda</h3>
+    <p>Análisis de ventas de hacienda del período.</p>
+    <button>Ver reporte de hacienda</button>
+  </article>
+</section>
+
+<section class="rpt-table-section">
+  <h2>Reporte de Ventas de Granos</h2>
+  <div class="rpt-table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Fecha</th>
+          <th>Comprobante</th>
+          <th>Tipo de Grano</th>
+          <th>Toneladas</th>
+          <th>Precio por Tonelada</th>
+          <th>Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>05/01/2024</td><td>FC-0001</td><td>Maíz</td><td>100</td><td>$40.000</td><td>$3.290.000</td></tr>
+        <tr><td>08/10/2024</td><td>FC-0012</td><td>Soja</td><td>250</td><td>$50.000</td><td>$3.550.000</td></tr>
+        <tr><td>25/03/2024</td><td>LC-0005</td><td>Trigo</td><td>530</td><td>$40.000</td><td>$3.669.000</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+{% endblock %}

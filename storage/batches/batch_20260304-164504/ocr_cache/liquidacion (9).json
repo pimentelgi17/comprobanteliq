@@ -1,0 +1,20 @@
+{
+  "pdf": "liquidacion (9).pdf",
+  "fecha_emision": "12/06/2025",
+  "tipo": "33",
+  "tipo_comprobante": "33",
+  "pv": "",
+  "punto_venta": "",
+  "nro": "330228688980",
+  "numero_comprobante": "330228688980",
+  "neto_105": 554875.93,
+  "iva_105": 582526.97,
+  "deducciones": 138696.93,
+  "deducciones_total": 138696.93,
+  "retencion_iva": null,
+  "importe_neto_a_pagar": 5991705.97,
+  "cuit": "30607987277",
+  "cuit_comprador": "30607987277",
+  "denominacion": "Emitió Corredor: Sí CUIT: 30607987277",
+  "denominacion_comprador": "Emitió Corredor: Sí CUIT: 30607987277"
+}

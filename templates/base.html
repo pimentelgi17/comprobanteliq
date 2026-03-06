@@ -1,0 +1,38 @@
+<!-- templates/base.html -->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Pimex Agro{% endblock %}</title>
+
+  <link rel="stylesheet" href="{{ url_for('static', path='css/styles.css') }}?v=20260301-1">
+  {% block extra_css %}{% endblock %}
+</head>
+
+<body class="{% block body_class %}{% endblock %}">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/inicio" aria-label="Pimex Agro">🌱 Pimex</a>
+
+      <nav class="nav" aria-label="Navegación">
+        {% block nav_links %}
+          <a class="nav-link" href="/inicio">Inicio</a>
+          <a class="nav-link" href="/comprobantes">Comprobantes de granos</a>
+          <a class="nav-link" href="/reportes">Reportes</a>
+        {% endblock %}
+      </nav>
+
+      <div class="header-actions">
+        {% block header_actions %}
+          <div class="user">Usuario Empresa Agro</div>
+        {% endblock %}
+      </div>
+    </div>
+  </header>
+
+  <main class="page">
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

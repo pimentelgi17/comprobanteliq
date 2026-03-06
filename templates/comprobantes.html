@@ -1,0 +1,135 @@
+{# templates/comprobantes.html #}
+{% extends "base.html" %}
+
+{% block title %}Comprobantes de granos | Pimex Agro{% endblock %}
+{% block body_class %}reportes-page{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{{ url_for('static', path='css/comprobantes.css') }}?v=20260306-3">
+{% endblock %}
+
+{% block content %}
+<section class="rpt-hero">
+  <div>
+    <h1>Comprobantes de granos</h1>
+    <p>Transforma tus liquidaciones en informacion lista para trabajar.<br>Subi los PDFs y Pimex analiza los datos por vos en segundos.</p>
+  </div>
+</section>
+
+<section class="rpt-cards">
+  <article class="rpt-card step-card step-upload">
+    <div class="step-head">
+      <span class="step-badge">1</span>
+      <h3>Subir PDFs</h3>
+    </div>
+
+    <p>Subi las liquidaciones en PDF para comenzar el analisis.</p>
+
+    <input id="pdfs" type="file" accept="application/pdf" multiple hidden />
+    <div class="card-actions">
+      <button class="btn-action btn-green" id="btnPick" type="button">Elegir PDFs</button>
+      <button class="btn-action btn-soft" id="btnUpload" type="button" disabled>Subir PDFs</button>
+    </div>
+    <div class="card-hint" id="uploadHint"></div>
+  </article>
+
+  <article class="rpt-card step-card step-ocr">
+    <div class="step-head">
+      <span class="step-badge">2</span>
+      <h3>Extraer datos</h3>
+    </div>
+    <p>Analizamos los PDFs y extraemos los datos de cada liquidacion.</p>
+
+    <div class="card-actions">
+      <button class="btn-action btn-gold" id="btnOcr" type="button" disabled>Analizar PDFs</button>
+    </div>
+    <div class="ocr-progress" id="ocrProgressWrap" hidden>
+      <div class="ocr-progress-head">
+        <span id="ocrProgressText">Analizando PDFs... 0%</span>
+        <span class="ocr-progress-note">Puede demorar unos minutos</span>
+      </div>
+      <div class="ocr-progress-bar">
+        <div class="ocr-progress-fill" id="ocrProgressFill"></div>
+      </div>
+    </div>
+    <div class="card-hint" id="ocrHint"></div>
+  </article>
+
+  <article class="rpt-card step-card step-export">
+    <div class="step-head">
+      <span class="step-badge">3</span>
+      <h3>Descargar CSVs</h3>
+    </div>
+    <p>Descarga los CSV listos para trabajar o importar en tu sistema.</p>
+
+    <div class="card-actions">
+      <button class="btn-action btn-green" id="btnExportUnificado" type="button" disabled>Descargar CSV Total</button>
+    </div>
+    <div class="card-hint" id="expHint"></div>
+  </article>
+</section>
+
+<section class="export-tools">
+  <div class="export-tools-head">
+    <h2>Complemento de exportacion</h2>
+    <p>Opciones avanzadas para separar las liquidaciones segun su tipo de ajuste.</p>
+  </div>
+
+  <div class="export-tools-grid">
+    <article class="tool-card tool-sin">
+      <h3>Sin ajuste</h3>
+      <p>Genera un CSV unicamente con comprobantes que no presentan ajuste de debito ni credito.</p>
+      <button class="btn-action btn-gold" id="btnExportSinAjuste" type="button" disabled>Descargar Sin Ajuste</button>
+    </article>
+
+    <article class="tool-card tool-con">
+      <h3>Con ajuste</h3>
+      <p>Genera un CSV con comprobantes que contienen ajustes de debito o credito.</p>
+      <button class="btn-action btn-orange" id="btnExportConAjuste" type="button" disabled>Descargar Con Ajuste</button>
+    </article>
+  </div>
+</section>
+
+<section class="rpt-table-section">
+  <h2>Resumen del lote</h2>
+
+  <div class="lote-status">
+    <div class="lote-item">
+      <span class="lote-dot ok"></span>
+      <span>PDFs cargados: <strong id="sumPdfs">0</strong></span>
+    </div>
+    <div class="lote-item">
+      <span class="lote-dot ok"></span>
+      <span>Liquidaciones analizadas: <strong id="sumAnalizadas">0</strong></span>
+    </div>
+    <div class="lote-item">
+      <span class="lote-dot warn"></span>
+      <span id="sumErrores">Sin errores detectados</span>
+    </div>
+    <div class="lote-item">
+      <span class="lote-dot info"></span>
+      <span id="sumExport">Listas para exportar</span>
+    </div>
+  </div>
+
+  <div class="rpt-table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Archivo</th>
+          <th>Tipo</th>
+          <th>Estado</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody id="tbody">
+        <tr>
+          <td colspan="4" style="color:var(--muted);">Todavia no cargaste nada en esta sesion.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<script src="{{ url_for('static', path='js/comprobantes_flow.js') }}?v=20260306-5"></script>
+{% endblock %}

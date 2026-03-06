@@ -1,0 +1,181 @@
+{# templates/dashboard_productor.html #}
+{% extends "base.html" %}
+
+{% block title %}Panel | Productor{% endblock %}
+{% block body_class %}app-bg dash-page dash-producer{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', path='css/dashboard.css') }}?v=20260301-2">
+<link rel="stylesheet" href="{{ url_for('static', path='css/dashboard_productor.css') }}?v=20260301-2">
+{% endblock %}
+
+{% block header_actions %}
+  <div class="user-pill">
+    <span class="user-ava" aria-hidden="true">🧑‍🌾</span>
+    <span class="user-name">Juan</span>
+    <span class="user-caret" aria-hidden="true">▾</span>
+  </div>
+{% endblock %}
+
+{% block content %}
+<div class="dash">
+  <aside class="dash-side" aria-label="Sidebar productor">
+    <div class="side-card">
+      <div class="side-ava" aria-hidden="true">🧑‍🌾</div>
+      <div class="side-name">Juan</div>
+      <div class="side-role">Productor Agropecuario</div>
+    </div>
+
+    <button class="side-select" type="button" data-action="workspace">
+      <span class="side-select-ico" aria-hidden="true">🏠</span>
+      <span>Pimex. Agro</span>
+      <span class="side-select-caret" aria-hidden="true">▾</span>
+    </button>
+
+    <div class="side-section">
+      <div class="side-title">
+        <span>Mis Campos</span>
+        <span class="side-kebab" aria-hidden="true">⋯</span>
+      </div>
+
+      <nav class="side-list" aria-label="Campos">
+        <a class="side-item is-active" href="#" data-field="Estancia El Alba">
+          <span class="side-dot" aria-hidden="true">🌿</span> Estancia El Alba
+        </a>
+        <a class="side-item" href="#" data-field='Campo "Malabrigo"'>
+          <span class="side-dot" aria-hidden="true">🚜</span> Campo "Malabrigo"
+        </a>
+        <a class="side-item" href="#" data-field="Granja San Pedro">
+          <span class="side-dot" aria-hidden="true">🌾</span> Granja San Pedro
+        </a>
+        <a class="side-item" href="#" data-field="Don Roberto">
+          <span class="side-dot" aria-hidden="true">🐮</span> Don Roberto
+        </a>
+      </nav>
+    </div>
+
+    <div class="side-bottom">
+      <a class="side-foot" href="#" data-action="settings">⚙️ Configuración</a>
+      <a class="side-foot" href="#" data-action="support">💬 Soporte</a>
+      <div class="side-weather">☀️ <strong>24°C</strong></div>
+    </div>
+  </aside>
+
+  <section class="dash-main" aria-label="Contenido productor">
+    <header class="dash-hero">
+      <div>
+        <h1 class="dash-h1">Bienvenido, Juan <span aria-hidden="true">👋</span></h1>
+        <p class="dash-sub">Resumen de Abril 2024</p>
+      </div>
+    </header>
+
+    <section class="panel producer-panel" aria-label="Resumen productor">
+      <div class="prod-kpis">
+        <div class="prod-kpi">
+          <div class="prod-kpi-ico" aria-hidden="true">💸</div>
+          <div>
+            <div class="prod-kpi-title">Ventas</div>
+            <div class="prod-kpi-val">$2,693,522</div>
+          </div>
+        </div>
+
+        <div class="prod-kpi">
+          <div class="prod-kpi-ico" aria-hidden="true">📉</div>
+          <div>
+            <div class="prod-kpi-title">Gastos</div>
+            <div class="prod-kpi-val">$1,052,244</div>
+          </div>
+        </div>
+
+        <div class="prod-kpi">
+          <div class="prod-kpi-ico" aria-hidden="true">🚚</div>
+          <div>
+            <div class="prod-kpi-title">Fletes</div>
+            <div class="prod-kpi-val">$322,500</div>
+          </div>
+        </div>
+
+        <div class="prod-kpi">
+          <div class="prod-kpi-ico" aria-hidden="true">🏚️</div>
+          <div>
+            <div class="prod-kpi-title">Almacenaje</div>
+            <div class="prod-kpi-val">$107,244</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="prod-grid">
+        <div class="prod-chart">
+          <div class="prod-chart-head">
+            <h2>Ventas vs Gastos <span class="muted">en abril</span></h2>
+            <div class="prod-legend">
+              <span class="dot-lg dot-lg--sales"></span> Ventas
+              <span class="dot-lg dot-lg--cost"></span> Gastos
+            </div>
+          </div>
+
+          <div class="chart-box" aria-label="Gráfico (placeholder)">
+            <div class="bars">
+              <div class="bar-col">
+                <div class="bar bar-sales" style="height:22%"></div>
+                <div class="bar bar-cost" style="height:28%"></div>
+                <div class="bar-lbl">Feb.</div>
+              </div>
+              <div class="bar-col">
+                <div class="bar bar-sales" style="height:34%"></div>
+                <div class="bar bar-cost" style="height:26%"></div>
+                <div class="bar-lbl">Mar.</div>
+              </div>
+              <div class="bar-col">
+                <div class="bar bar-sales" style="height:56%"></div>
+                <div class="bar bar-cost" style="height:62%"></div>
+                <div class="bar-lbl">Mar.</div>
+              </div>
+              <div class="bar-col is-active">
+                <div class="bar bar-sales" style="height:84%"></div>
+                <div class="bar bar-cost" style="height:38%"></div>
+                <div class="bar-lbl">Abr.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="prod-actions" aria-label="Acciones productor">
+          <button class="prod-action" type="button" data-action="by-grain">
+            <span class="prod-action-ico" aria-hidden="true">🌾</span>
+            <span class="prod-action-txt">
+              <span class="prod-action-title">Ver por grano</span>
+              <span class="prod-action-sub">Analiza tus ventas por tipo de cereal.</span>
+            </span>
+            <span class="prod-action-go" aria-hidden="true">›</span>
+          </button>
+
+          <button class="prod-action" type="button" data-action="by-buyer">
+            <span class="prod-action-ico" aria-hidden="true">🧾</span>
+            <span class="prod-action-txt">
+              <span class="prod-action-title">Ver por comprador</span>
+              <span class="prod-action-sub">Consulta con quiénes hiciste negocios.</span>
+            </span>
+            <span class="prod-action-go" aria-hidden="true">›</span>
+          </button>
+
+          <button class="prod-action" type="button" data-action="by-date">
+            <span class="prod-action-ico" aria-hidden="true">📅</span>
+            <span class="prod-action-txt">
+              <span class="prod-action-title">Ver por fecha</span>
+              <span class="prod-action-sub">Revisa el progreso mensual.</span>
+            </span>
+            <span class="prod-action-go" aria-hidden="true">›</span>
+          </button>
+        </aside>
+      </div>
+
+      <div class="prod-foot">
+        Este mes vendiste <strong>786</strong> toneladas y generaste <strong class="money">$2,693,522</strong>
+      </div>
+    </section>
+  </section>
+</div>
+
+<script src="{{ url_for('static', path='js/dashboard_productor.js') }}?v=20260301-2"></script>
+{% endblock %}

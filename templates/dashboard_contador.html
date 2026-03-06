@@ -1,0 +1,202 @@
+{# templates/dashboard_contador.html #}
+{% extends "base.html" %}
+
+{% block title %}Panel | Contador{% endblock %}
+{% block body_class %}app-bg dash-page{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', path='css/dashboard.css') }}?v=20260301-1">
+{% endblock %}
+
+{% block header_actions %}
+  <div class="user-pill">
+    <span class="user-ava" aria-hidden="true">👨‍💼</span>
+    <span class="user-name">Juan Contador</span>
+    <span class="user-caret" aria-hidden="true">▾</span>
+  </div>
+{% endblock %}
+
+{% block content %}
+<div class="dash">
+  <aside class="dash-side" aria-label="Sidebar">
+    <div class="side-card">
+      <div class="side-ava" aria-hidden="true">👨‍💼</div>
+      <div class="side-name">Juan Contador</div>
+      <div class="side-role">Contador Público</div>
+    </div>
+
+    <button class="side-btn" type="button" data-action="add-client">＋ Agregar cliente</button>
+
+    <div class="side-section">
+      <div class="side-title">
+        <span>Mis Clientes</span>
+        <span class="side-chevron" aria-hidden="true">▴</span>
+      </div>
+
+      <nav class="side-list" aria-label="Clientes">
+        <a class="side-item is-active" href="#" data-client="Empresa Agro S.A.">
+          <span class="side-dot" aria-hidden="true">▦</span> Empresa Agro S.A.
+        </a>
+        <a class="side-item" href="#" data-client="Los Hermanos S.R.L.">
+          <span class="side-dot" aria-hidden="true">▦</span> Los Hermanos S.R.L.
+        </a>
+        <a class="side-item" href="#" data-client="Campos del Sur">
+          <span class="side-dot" aria-hidden="true">▦</span> Campos del Sur
+        </a>
+        <a class="side-item" href="#" data-client="Productores Unidos S.A.">
+          <span class="side-dot" aria-hidden="true">▦</span> Productores Unidos S.A.
+        </a>
+      </nav>
+    </div>
+
+    <div class="side-bottom">
+      <a class="side-foot" href="#" data-action="settings">⚙️ Configuración</a>
+      <a class="side-foot" href="#" data-action="support">💬 Soporte</a>
+    </div>
+  </aside>
+
+  <section class="dash-main" aria-label="Contenido">
+    <header class="dash-hero">
+      <div>
+        <h1 class="dash-h1">Bienvenido, Juan <span aria-hidden="true">👋</span></h1>
+        <p class="dash-sub">SaaS de liquidación de granos para contadores.</p>
+      </div>
+
+      <div class="dash-filters">
+        <label class="search">
+          <span class="search-ico" aria-hidden="true">🔎</span>
+          <input id="q" type="search" placeholder="Buscar cliente, CUIT o palabra clave" />
+        </label>
+
+        <button class="month" type="button" id="monthBtn" aria-label="Mes">
+          <span class="month-ico" aria-hidden="true">🗓️</span>
+          <span id="monthTxt">Abril 2024</span>
+          <span class="month-caret" aria-hidden="true">▾</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="dash-grid">
+      <section class="panel panel-wide" aria-label="KPIs y Top clientes">
+        <div class="panel-head">
+          <h2>Top 5 Clientes en abril 2024</h2>
+        </div>
+
+        <div class="kpis">
+          <div class="kpi kpi-green">
+            <div class="kpi-ico" aria-hidden="true">🌾</div>
+            <div>
+              <div class="kpi-num">76</div>
+              <div class="kpi-lbl">Liquidaciones de granos procesadas</div>
+            </div>
+          </div>
+
+          <div class="kpi kpi-wheat">
+            <div class="kpi-ico" aria-hidden="true">🐄</div>
+            <div>
+              <div class="kpi-num">32</div>
+              <div class="kpi-lbl">Liquidaciones de hacienda procesadas</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <div class="table-head">
+            <h3>Top 5 Clientes en abril 2024</h3>
+            <button class="ghost" type="button" data-action="view-all">Ver todos</button>
+          </div>
+
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Cliente</th>
+                <th>CUIT</th>
+                <th>Monto Neto Gravado</th>
+                <th>IVA 10,5%</th>
+                <th>Operaciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Empresa Agro S.A.</td>
+                <td>30-50679216-5</td>
+                <td>$ 3.210.570</td>
+                <td>$ 337.109</td>
+                <td>3.777</td>
+              </tr>
+              <tr>
+                <td>Los Hermanos S.R.L.</td>
+                <td>30-50679216-5</td>
+                <td>$ 3.335.190</td>
+                <td>$ 350.195</td>
+                <td>371</td>
+              </tr>
+              <tr>
+                <td>Campos del Sur</td>
+                <td>30-50679216-3</td>
+                <td>$ 2.992.816</td>
+                <td>$ 314.246</td>
+                <td>317</td>
+              </tr>
+              <tr>
+                <td>Rodríguez Agropecuaria</td>
+                <td>30-50679722-2</td>
+                <td>$ 2.794.379</td>
+                <td>$ 293.409</td>
+                <td>330</td>
+              </tr>
+              <tr>
+                <td>López Ganadera</td>
+                <td>30-50679216-9</td>
+                <td>$ 2.885.590</td>
+                <td>$ 302.987</td>
+                <td>16</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <aside class="panel panel-tasks" aria-label="Mis tareas">
+        <div class="panel-head">
+          <h2>Mis Tareas</h2>
+        </div>
+
+        <div class="task task-wheat">
+          <div class="task-ico" aria-hidden="true">✅</div>
+          <div>
+            <div class="task-title">2 conciliaciones pendientes</div>
+            <div class="task-sub">Controlá dos operaciones pendientes de revisión</div>
+          </div>
+        </div>
+
+        <a class="task task-green" href="/comprobantes">
+  <div class="task-ico" aria-hidden="true">📄</div>
+  <div>
+    <div class="task-title">Procesar Comprobantes</div>
+    <div class="task-sub">Sube los PDF de liquidaciones para procesar</div>
+  </div>
+</a>
+
+        <button class="task" type="button" data-action="csv">
+          <div class="task-ico" aria-hidden="true">⬇️</div>
+          <div>
+            <div class="task-title">Descargar CSV ARCA</div>
+            <div class="task-sub">Exporta el subdiario de abril en formato ARCA</div>
+          </div>
+        </button>
+
+        <button class="task" type="button" data-action="txt">
+          <div class="task-ico" aria-hidden="true">⬇️</div>
+          <div>
+            <div class="task-title">Descargar TXT ARCA</div>
+            <div class="task-sub">Genera el archivo TXT para importar en ARCA</div>
+          </div>
+        </button>
+      </aside>
+    </div>
+  </section>
+</div>
+
+<script src="{{ url_for('static', path='js/dashboard.js') }}?v=20260301-1"></script>
+{% endblock %}

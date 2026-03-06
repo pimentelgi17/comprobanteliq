@@ -1,0 +1,136 @@
+/* static/css/styles.css (GLOBAL) */
+
+:root{
+  --bg:#f3f6f4;
+  --txt:#1e2a36;
+  --muted:#5d6a74;
+  --green:#2f7d60;
+  --green-2:#3d8f6f;
+  --wheat:#b87939;
+  --card:#ffffffd9;
+  --line:#dfe7e2;
+  --shadow:0 10px 24px rgba(30,42,54,.08);
+  --maxw:1280px;
+}
+
+*{ box-sizing:border-box; }
+
+body{
+  margin:0;
+  font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif;
+  color:var(--txt);
+  background:var(--bg);
+}
+
+.page{
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: 18px 20px 40px;
+}
+
+/* Background helpers */
+.app-bg,
+.reportes-page{
+  background:
+    linear-gradient(rgba(248,250,248,.78), rgba(248,250,248,.78)),
+    url("/static/img/fondo-campo.png") center top / cover no-repeat fixed;
+}
+
+/* Topbar */
+.topbar{
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: rgba(255,255,255,.72);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(0,0,0,.06);
+}
+
+.topbar-inner{
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: 0 20px;
+  height: 64px;
+  display:flex;
+  align-items:center;
+  gap: 14px;
+}
+
+.brand{
+  font-weight: 900;
+  text-decoration: none;
+  color: var(--txt);
+  letter-spacing: .2px;
+}
+
+.nav{
+  display:flex;
+  gap: 10px;
+  margin-left: 8px;
+}
+
+.nav-link{
+  text-decoration:none;
+  color: var(--txt);
+  padding: 8px 10px;
+  border-radius: 12px;
+  white-space: nowrap;
+}
+
+.nav-link:hover{ background: rgba(0,0,0,.06); }
+
+.header-actions{
+  margin-left:auto;
+  display:flex;
+  align-items:center;
+  gap: 10px;
+}
+
+.user{
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: rgba(0,0,0,.06);
+  font-size: 14px;
+}
+
+/* Reusables */
+.btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 14px;
+  font-weight: 800;
+  text-decoration:none;
+  border: 1px solid transparent;
+}
+
+.btn-outline{
+  background: rgba(255,255,255,.72);
+  color: var(--txt);
+  border-color: rgba(0,0,0,.12);
+}
+
+.btn-solid{
+  background: var(--green);
+  color: #fff;
+}
+
+.lang{
+  display:flex;
+  align-items:center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 14px;
+  background: rgba(255,255,255,.66);
+  border: 1px solid rgba(0,0,0,.10);
+}
+
+.lang-select{
+  border:none;
+  background: transparent;
+  font-weight: 800;
+  outline: none;
+  cursor: pointer;
+}

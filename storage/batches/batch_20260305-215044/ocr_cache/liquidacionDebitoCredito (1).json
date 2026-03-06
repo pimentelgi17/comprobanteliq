@@ -1,0 +1,20 @@
+{
+  "pdf": "liquidacionDebitoCredito (1).pdf",
+  "fecha_emision": "28/07/2025",
+  "tipo": "33",
+  "tipo_comprobante": "33",
+  "pv": "",
+  "punto_venta": "",
+  "nro": "330229104182",
+  "numero_comprobante": "330229104182",
+  "neto_105": 535177.25,
+  "iva_105": 0.0,
+  "deducciones": 0.0,
+  "deducciones_total": 0.0,
+  "retencion_iva": null,
+  "importe_neto_a_pagar": 535177.25,
+  "cuit": "30537721274",
+  "cuit_comprador": "30537721274",
+  "denominacion": "TOMAS HNOS Y CIA SA",
+  "denominacion_comprador": "TOMAS HNOS Y CIA SA"
+}

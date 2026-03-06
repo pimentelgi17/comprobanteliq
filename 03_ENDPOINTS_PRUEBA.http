@@ -1,0 +1,22 @@
+### Ping
+GET http://127.0.0.1:8000/api
+
+### Subir PDF (uno o varios)
+POST http://127.0.0.1:8000/subir-pdf
+Content-Type: multipart/form-data
+
+### Subir Excel
+POST http://127.0.0.1:8000/subir-excel
+Content-Type: multipart/form-data
+
+### OCR del último PDF
+POST http://127.0.0.1:8000/ocr-pdf
+
+### OCR de un PDF por nombre
+POST http://127.0.0.1:8000/ocr-pdf?nombre_pdf=liquidacion%20(4).pdf
+
+### Exportar CSV ARCA de todos los PDFs
+POST http://127.0.0.1:8000/export-arca
+
+### Procesar cruce PDF vs Excel
+POST http://127.0.0.1:8000/procesar?tolerancia=1.0

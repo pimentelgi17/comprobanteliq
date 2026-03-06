@@ -1,0 +1,20 @@
+{
+  "pdf": "liquidacion (14).pdf",
+  "fecha_emision": "09/06/2025",
+  "tipo": "33",
+  "tipo_comprobante": "33",
+  "pv": "",
+  "punto_venta": "",
+  "nro": "330228647222",
+  "numero_comprobante": "330228647222",
+  "neto_105": 3716269.38,
+  "iva_105": 390208.28,
+  "deducciones": 92906.68,
+  "deducciones_total": 92906.68,
+  "retencion_iva": null,
+  "importe_neto_a_pagar": 4013570.98,
+  "cuit": "30716832054",
+  "cuit_comprador": "30716832054",
+  "denominacion": "ALLARIA AGRONEGOCIOS S. A.",
+  "denominacion_comprador": "ALLARIA AGRONEGOCIOS S. A."
+}
