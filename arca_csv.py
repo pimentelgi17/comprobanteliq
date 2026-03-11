@@ -61,6 +61,9 @@ class ArcaRow:
     numero_comprobante: str | None = None
     neto_105: float | None = None
     iva_105: float | None = None
+    neto_21: float | None = None
+    iva_21: float | None = None
+    importe_no_gravado: float | None = None
     deducciones_total: float | None = None
     retencion_iva: float | None = None
     importe_neto_a_pagar: float | None = None
@@ -71,7 +74,11 @@ class ArcaRow:
 
     def to_record(self, headers: Iterable[str]) -> list[str | int | float]:
         pv = (self.punto_venta or "").strip()
-        if pv == "" or pv == "0":
+        tipo_digits = "".join(ch for ch in str(self.tipo_comprobante or "") if ch.isdigit())
+        # En liquidaciones de granos (tipo 33), ARCA espera PV en cero.
+        if tipo_digits.startswith("33"):
+            pv = "00"
+        elif pv == "" or pv == "0":
             pv = "00"
         pv = pv.zfill(2)
 
@@ -82,19 +89,29 @@ class ArcaRow:
             digs = re.sub(r"\D", "", str(self.numero_comprobante))
             nro8 = digs[-8:] if len(digs) >= 8 else digs
 
-        ded = self.deducciones_total or 0.0
-        ret_iva = self.retencion_iva or 0.0
+        neto_105 = self.neto_105 or 0.0
+        iva_105 = self.iva_105 or 0.0
+        neto_21 = self.neto_21 or 0.0
+        iva_21 = self.iva_21 or 0.0
+        neto_gravado_total = neto_105 + neto_21
+        iva_total = iva_105 + iva_21
 
-        neto = self.neto_105 or 0.0
-        iva = self.iva_105 or 0.0
-        importe_total_calc = neto + iva
-        
-        no_iva_case = abs(iva) < 0.0000001 and abs(neto) > 0.0000001
-        importe_no_gravado = neto if no_iva_case else 0.0
-        neto_gravado_105 = 0.0 if no_iva_case else (self.neto_105 if self.neto_105 is not None else 0.0)
-        iva_105_val = 0.0 if no_iva_case else (self.iva_105 if self.iva_105 is not None else 0.0)
-        total_neto_gravado = 0.0 if no_iva_case else (self.neto_105 if self.neto_105 is not None else 0.0)
-        total_iva = 0.0 if no_iva_case else (self.iva_105 if self.iva_105 is not None else 0.0)
+        no_iva_case = abs(iva_total) < 0.0000001 and abs(neto_gravado_total) > 0.0000001
+        if self.importe_no_gravado is not None:
+            importe_no_gravado = self.importe_no_gravado
+            neto_gravado_105 = neto_105
+            iva_105_val = iva_105
+            neto_gravado_21 = neto_21
+            iva_21_val = iva_21
+        else:
+            importe_no_gravado = neto_gravado_total if no_iva_case else 0.0
+            neto_gravado_105 = 0.0 if no_iva_case else neto_105
+            iva_105_val = 0.0 if no_iva_case else iva_105
+            neto_gravado_21 = 0.0 if no_iva_case else neto_21
+            iva_21_val = 0.0 if no_iva_case else iva_21
+        total_neto_gravado = neto_gravado_105 + neto_gravado_21
+        total_iva = iva_105_val + iva_21_val
+        importe_total_calc = importe_no_gravado + total_neto_gravado + total_iva
 
         mapping = {
             "fecha de emision": self.fecha_emision or "",
@@ -126,6 +143,8 @@ class ArcaRow:
 
             "neto gravado iva 10,5%": neto_gravado_105,
             "importe iva 10,5%": iva_105_val,
+            "neto gravado iva 21%": neto_gravado_21,
+            "importe iva 21%": iva_21_val,
 
             "total neto gravado": total_neto_gravado,
             "total iva": total_iva,

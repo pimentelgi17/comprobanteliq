@@ -2,53 +2,100 @@
 {% block title %}Reportes | Pimex Agro{% endblock %}
 {% block body_class %}reportes-page{% endblock %}
 
-{% block content %}
+{% block extra_css %}
+  <link rel="stylesheet" href="{{ url_for('static', path='css/comprobantes.css') }}?v=20260306-3">
+  <link rel="stylesheet" href="{{ url_for('static', path='css/reportes.css') }}?v=20260311-1">
+{% endblock %}
 
+{% block content %}
 <section class="rpt-hero">
-  <h1>Generar Reportes</h1>
-  <div class="rpt-year-wrap">
-    <select class="rpt-year">
-      <option>Año 2024</option>
-      <option>Año 2023</option>
-    </select>
+  <div>
+    <h1>Reportes</h1>
+    <p>Consulta la informacion procesada y descarga controles listos para trabajar.</p>
   </div>
 </section>
 
-<section class="rpt-cards">
-  <article class="rpt-card grains">
-    <h3>🌾 Reporte de Granos</h3>
-    <p>Análisis de ventas de granos del período.</p>
-    <button>Ver reporte de granos</button>
+<section class="rpt-cards report-cards">
+  <article class="rpt-card report-card report-card-summary">
+    <div class="step-head">
+      <span class="step-badge">1</span>
+      <h3>Resumen del lote</h3>
+    </div>
+    <p>Visualiza cuantos comprobantes tienen origen y destino detectados.</p>
   </article>
 
-  <article class="rpt-card cattle">
-    <h3>🐄 Reporte de Hacienda</h3>
-    <p>Análisis de ventas de hacienda del período.</p>
-    <button>Ver reporte de hacienda</button>
+  <article class="rpt-card report-card report-card-route">
+    <div class="step-head">
+      <span class="step-badge">2</span>
+      <h3>Origen / Destino</h3>
+    </div>
+    <p>Controla desde donde sale y hacia donde va cada liquidacion.</p>
+  </article>
+
+  <article class="rpt-card report-card report-card-export">
+    <div class="step-head">
+      <span class="step-badge">3</span>
+      <h3>Exportaciones</h3>
+    </div>
+    <p>Descarga este reporte en CSV o Excel sin volver a procesar PDFs.</p>
   </article>
 </section>
 
-<section class="rpt-table-section">
-  <h2>Reporte de Ventas de Granos</h2>
+<section class="report-panel">
+  <div class="report-panel-head">
+    <div>
+      <h2>Reporte de origen y destino</h2>
+      <p id="reportBatchMeta">Buscando la ultima lectura procesada...</p>
+    </div>
+    <div class="card-actions report-downloads">
+      <button class="btn-action btn-soft" id="btnRefreshReport" type="button">Actualizar</button>
+      <button class="btn-action btn-green" id="btnExportCsv" type="button" disabled>Descargar CSV</button>
+      <button class="btn-action btn-gold" id="btnExportExcel" type="button" disabled>Descargar Excel</button>
+    </div>
+  </div>
+
+  <div class="lote-status report-status">
+    <div class="lote-item">
+      <span class="lote-dot ok"></span>
+      <span>Comprobantes: <strong id="sumComprobantes">0</strong></span>
+    </div>
+    <div class="lote-item">
+      <span class="lote-dot ok"></span>
+      <span>Con origen: <strong id="sumOrigen">0</strong></span>
+    </div>
+    <div class="lote-item">
+      <span class="lote-dot info"></span>
+      <span>Con destino: <strong id="sumDestino">0</strong></span>
+    </div>
+    <div class="lote-item">
+      <span class="lote-dot warn"></span>
+      <span>Rutas completas: <strong id="sumRutas">0</strong></span>
+    </div>
+  </div>
+
+  <div class="report-feedback" id="reportFeedback">Todavia no cargamos datos del reporte.</div>
+
   <div class="rpt-table-wrap">
     <table>
       <thead>
         <tr>
           <th>Fecha</th>
           <th>Comprobante</th>
-          <th>Tipo de Grano</th>
-          <th>Toneladas</th>
-          <th>Precio por Tonelada</th>
-          <th>Total</th>
+          <th>Comprador</th>
+          <th>Grano</th>
+          <th>Origen</th>
+          <th>Destino</th>
+          <th>Archivo</th>
         </tr>
       </thead>
-      <tbody>
-        <tr><td>05/01/2024</td><td>FC-0001</td><td>Maíz</td><td>100</td><td>$40.000</td><td>$3.290.000</td></tr>
-        <tr><td>08/10/2024</td><td>FC-0012</td><td>Soja</td><td>250</td><td>$50.000</td><td>$3.550.000</td></tr>
-        <tr><td>25/03/2024</td><td>LC-0005</td><td>Trigo</td><td>530</td><td>$40.000</td><td>$3.669.000</td></tr>
+      <tbody id="reportTableBody">
+        <tr>
+          <td colspan="7" style="color:var(--muted);">Buscando informacion del ultimo lote analizado.</td>
+        </tr>
       </tbody>
     </table>
   </div>
 </section>
 
+<script src="{{ url_for('static', path='js/reportes.js') }}?v=20260311-1"></script>
 {% endblock %}

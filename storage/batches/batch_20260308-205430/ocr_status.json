@@ -1,0 +1,10 @@
+{
+  "batch_id": "20260308-205430",
+  "pdfs_en_lote": 9,
+  "procesados": 9,
+  "con_cache": 9,
+  "errores": 0,
+  "csv_exportado": true,
+  "export_mode": "con_ajuste",
+  "reporte": "arca_con_ajuste_20260308-205430_20260308-205753.csv"
+}

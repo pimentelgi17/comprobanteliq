@@ -1,0 +1,21 @@
+{
+  "pdf": "liquidacion (5).pdf",
+  "fecha_emision": "10/12/2025",
+  "tipo": "33",
+  "tipo_comprobante": "33",
+  "pv": "",
+  "punto_venta": "",
+  "nro": "330130060744",
+  "numero_comprobante": "330130060744",
+  "neto_105": 277276144.77,
+  "iva_105": 29113995.2,
+  "importe_no_gravado": null,
+  "deducciones": 23659749.37,
+  "deducciones_total": 23659749.37,
+  "retencion_iva": null,
+  "importe_neto_a_pagar": 282730390.6,
+  "cuit": "30506792165",
+  "cuit_comprador": "30506792165",
+  "denominacion": "CARGILL ANONIMA",
+  "denominacion_comprador": "CARGILL ANONIMA"
+}

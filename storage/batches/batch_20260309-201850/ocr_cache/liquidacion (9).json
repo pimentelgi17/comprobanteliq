@@ -1,0 +1,21 @@
+{
+  "pdf": "liquidacion (9).pdf",
+  "fecha_emision": "30/12/2025",
+  "tipo": "33",
+  "tipo_comprobante": "33",
+  "pv": "",
+  "punto_venta": "",
+  "nro": "330230248867",
+  "numero_comprobante": "330230248867",
+  "neto_105": 324087905.85,
+  "iva_105": 34029230.11,
+  "importe_no_gravado": null,
+  "deducciones": 0.0,
+  "deducciones_total": 0.0,
+  "retencion_iva": null,
+  "importe_neto_a_pagar": 358117135.96,
+  "cuit": "30525698412",
+  "cuit_comprador": "30525698412",
+  "denominacion": "A3 MERCADOS S. A.",
+  "denominacion_comprador": "A3 MERCADOS S. A."
+}

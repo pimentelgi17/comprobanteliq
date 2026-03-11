@@ -1,0 +1,75 @@
+.report-cards {
+  grid-template-columns: repeat(3, minmax(220px, 1fr));
+}
+
+.report-card-summary .step-badge {
+  background: rgba(47, 125, 96, 0.18);
+  color: #1f5c45;
+}
+
+.report-card-route .step-badge {
+  background: rgba(94, 126, 161, 0.2);
+  color: #31506b;
+}
+
+.report-card-export .step-badge {
+  background: rgba(184, 121, 57, 0.2);
+  color: #7e4f20;
+}
+
+.report-panel {
+  margin-top: 16px;
+  padding: 18px;
+  border-radius: 22px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  background: rgba(255, 255, 255, 0.86);
+  box-shadow: var(--shadow);
+}
+
+.report-panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.report-panel-head h2 {
+  margin: 0;
+  font-size: 34px;
+  letter-spacing: -0.02em;
+}
+
+.report-panel-head p {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.report-downloads {
+  min-width: 360px;
+}
+
+.report-downloads .btn-action {
+  min-width: 110px;
+}
+
+.report-status {
+  margin-top: 16px;
+}
+
+.report-feedback {
+  margin-top: 12px;
+  color: #5b6672;
+  font-weight: 700;
+}
+
+@media (max-width: 1080px) {
+  .report-panel-head {
+    flex-direction: column;
+  }
+
+  .report-downloads {
+    min-width: 0;
+    width: 100%;
+  }
+}

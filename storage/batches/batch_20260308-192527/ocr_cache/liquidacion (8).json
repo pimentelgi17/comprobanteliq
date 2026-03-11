@@ -1,0 +1,20 @@
+{
+  "pdf": "liquidacion (8).pdf",
+  "fecha_emision": "01/08/2025",
+  "tipo": "33",
+  "tipo_comprobante": "33",
+  "pv": "",
+  "punto_venta": "",
+  "nro": "330129147783",
+  "numero_comprobante": "330129147783",
+  "neto_105": 1542485.87,
+  "iva_105": 161961.02,
+  "deducciones": 2327.93,
+  "deducciones_total": 2327.93,
+  "retencion_iva": null,
+  "importe_neto_a_pagar": 1702118.96,
+  "cuit": "30526712729",
+  "cuit_comprador": "30526712729",
+  "denominacion": "LDC ARGENTINA S.A.",
+  "denominacion_comprador": "LDC ARGENTINA S.A."
+}

@@ -1,0 +1,21 @@
+{
+  "pdf": "liquidacion (6).pdf",
+  "fecha_emision": "01/12/2025",
+  "tipo": "33",
+  "tipo_comprobante": "33",
+  "pv": "",
+  "punto_venta": "",
+  "nro": "330229995720",
+  "numero_comprobante": "330229995720",
+  "neto_105": 29100000.0,
+  "iva_105": 3055500.0,
+  "importe_no_gravado": null,
+  "deducciones": 1990803.75,
+  "deducciones_total": 1990803.75,
+  "retencion_iva": null,
+  "importe_neto_a_pagar": 28738796.25,
+  "cuit": "30663322245",
+  "cuit_comprador": "30663322245",
+  "denominacion": "ALEA Y CIA ANONIMA",
+  "denominacion_comprador": "ALEA Y CIA ANONIMA"
+}

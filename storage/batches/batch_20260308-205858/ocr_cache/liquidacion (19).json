@@ -1,0 +1,21 @@
+{
+  "pdf": "liquidacion (19).pdf",
+  "fecha_emision": "01/10/2025",
+  "tipo": "33",
+  "tipo_comprobante": "33",
+  "pv": "",
+  "punto_venta": "",
+  "nro": "330129613164",
+  "numero_comprobante": "330129613164",
+  "neto_105": 139029476.85,
+  "iva_105": 14598095.07,
+  "importe_no_gravado": null,
+  "deducciones": 3475736.44,
+  "deducciones_total": 3475736.44,
+  "retencion_iva": null,
+  "importe_neto_a_pagar": 150151835.48,
+  "cuit": "33502232229",
+  "cuit_comprador": "33502232229",
+  "denominacion": "VITERRA ARGENTINA S.A.",
+  "denominacion_comprador": "VITERRA ARGENTINA S.A."
+}

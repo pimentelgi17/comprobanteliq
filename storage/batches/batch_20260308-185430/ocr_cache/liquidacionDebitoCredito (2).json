@@ -1,0 +1,20 @@
+{
+  "pdf": "liquidacionDebitoCredito (2).pdf",
+  "fecha_emision": "11/07/2025",
+  "tipo": "33",
+  "tipo_comprobante": "33",
+  "pv": "",
+  "punto_venta": "",
+  "nro": "330228988229",
+  "numero_comprobante": "330228988229",
+  "neto_105": 169835.48,
+  "iva_105": 0.0,
+  "deducciones": 23002038.5,
+  "deducciones_total": 23002038.5,
+  "retencion_iva": null,
+  "importe_neto_a_pagar": 169835.48,
+  "cuit": "30710674570",
+  "cuit_comprador": "30710674570",
+  "denominacion": "ROAGRO NEGOCIOS S. A.",
+  "denominacion_comprador": "ROAGRO NEGOCIOS S. A."
+}

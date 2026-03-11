@@ -65,6 +65,9 @@
     <div class="card-actions">
       <button class="btn-action btn-green" id="btnExportUnificado" type="button" disabled>Descargar CSV Total</button>
     </div>
+    <div class="card-actions">
+      <button class="btn-action btn-gold" id="btnExportIvaSimpleTxt" type="button" disabled>Descargar TXT IVA Simple</button>
+    </div>
     <div class="card-hint" id="expHint"></div>
   </article>
 </section>
@@ -131,5 +134,5 @@
   </div>
 </section>
 
-<script src="{{ url_for('static', path='js/comprobantes_flow.js') }}?v=20260306-5"></script>
+<script src="{{ url_for('static', path='js/comprobantes_flow.js') }}?v=20260307-iva1"></script>
 {% endblock %}

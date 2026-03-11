@@ -1,0 +1,20 @@
+{
+  "pdf": "liquidacionDebitoCredito.pdf",
+  "fecha_emision": "11/08/2025",
+  "tipo": "33",
+  "tipo_comprobante": "33",
+  "pv": "",
+  "punto_venta": "",
+  "nro": "330129223748",
+  "numero_comprobante": "330129223748",
+  "neto_105": 6530129.74,
+  "iva_105": 23535.41,
+  "deducciones": 23002038.5,
+  "deducciones_total": 23002038.5,
+  "retencion_iva": null,
+  "importe_neto_a_pagar": 162017.0,
+  "cuit": "30506792165",
+  "cuit_comprador": "30506792165",
+  "denominacion": "CARGILL ANONIMA",
+  "denominacion_comprador": "CARGILL ANONIMA"
+}

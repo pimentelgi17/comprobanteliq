@@ -13,6 +13,8 @@ import base64
 import json
 import os
 import time
+import zipfile
+import csv
 
 from openai import OpenAI
 import fitz  # PyMuPDF
@@ -22,6 +24,7 @@ import re
 from typing import Optional
 
 from arca_csv import ArcaRow, load_headers, save_arca_csv, timestamped_filename
+from iva_simple_txt import build_iva_simple_txt_lines
 
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -62,6 +65,56 @@ def pagina_comprobantes(request: Request):
 @app.get("/reportes", response_class=HTMLResponse)
 def pagina_reportes(request: Request):
     return templates.TemplateResponse("reportes.html", {"request": request})
+
+
+@app.get("/api/reportes/origen-destino")
+def api_reporte_origen_destino(batch_id: str | None = None):
+    return _build_origen_destino_report(batch_id=batch_id)
+
+
+@app.get("/reportes/origen-destino/export")
+def export_reporte_origen_destino(
+    formato: str = "xlsx",
+    batch_id: str | None = None,
+):
+    reporte = _build_origen_destino_report(batch_id=batch_id)
+    items = reporte.get("items") or []
+    if not items:
+        raise HTTPException(400, "No hay datos para exportar en este reporte.")
+
+    formato_norm = (formato or "xlsx").strip().lower()
+    if formato_norm not in {"xlsx", "csv"}:
+        raise HTTPException(400, "Formato invalido. Usa xlsx o csv.")
+
+    ts = datetime.now().strftime("%Y%m%d-%H%M%S")
+    base_name = f"reporte_origen_destino_{reporte['batch_id']}_{ts}"
+    out_path = REP_DIR / f"{base_name}.{formato_norm}"
+    df = pd.DataFrame(items)
+
+    columnas = [
+        "archivo",
+        "fecha_emision",
+        "numero_comprobante",
+        "cuit_comprador",
+        "denominacion_comprador",
+        "grano",
+        "origen",
+        "destino",
+        "procedencia_mercaderia",
+    ]
+    df = df[columnas]
+
+    if formato_norm == "csv":
+        df.to_csv(out_path, index=False, encoding="utf-8-sig", quoting=csv.QUOTE_MINIMAL)
+    else:
+        with pd.ExcelWriter(out_path, engine="openpyxl") as writer:
+            df.to_excel(writer, index=False, sheet_name="OrigenDestino")
+
+    return FileResponse(
+        out_path,
+        filename=out_path.name,
+        media_type="text/csv" if formato_norm == "csv" else "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    )
 # main.py
 from fastapi import Request
 
@@ -142,6 +195,10 @@ def _write_batch_ocr_status(batch_base_dir: Path, data: dict) -> None:
         )
     except Exception as exc:
         print(f"[batch-status] no se pudo guardar ocr_status.json: {exc}")
+
+def _pdf_cache_signature(pdf_path: Path) -> str:
+    st = pdf_path.stat()
+    return f"{st.st_size}:{st.st_mtime_ns}"
 
 
 def _human_tipo(tipo_value: str | None) -> str | None:
@@ -488,6 +545,9 @@ async def ocr_pdf(nombre_pdf: str | None = None):
             "numero_hasta": _last8(fila_arca.numero_comprobante),
             "neto_105": fila_arca.neto_105,
             "iva_105": fila_arca.iva_105,
+            "neto_21": fila_arca.neto_21,
+            "iva_21": fila_arca.iva_21,
+            "importe_no_gravado": fila_arca.importe_no_gravado,
             "deducciones_total": fila_arca.deducciones_total,
             "retencion_iva": fila_arca.retencion_iva,
             "importe_neto_a_pagar": fila_arca.importe_neto_a_pagar,
@@ -503,7 +563,10 @@ from fastapi import Form
 import json
 
 @app.post("/ocr-lote")
-async def ocr_lote(batch_id: str = Form(...)):
+async def ocr_lote(
+    batch_id: str = Form(...),
+    force_reprocess: bool = Form(False),
+):
     batch_base_dir = _batch_base_dir(batch_id)
     batch_dir = batch_base_dir / "pdfs"
     if not batch_dir.exists():
@@ -519,10 +582,33 @@ async def ocr_lote(batch_id: str = Form(...)):
 
     resultados = []
     ok_count = 0
+    reused_count = 0
     print(f"[ocr-lote] batch_id={batch_id} pdfs_en_batch={len(pdfs)}")
 
     for pdf_path in pdfs:
         try:
+            cache_file = cache_dir / f"{pdf_path.stem}.json"
+            pdf_sig = _pdf_cache_signature(pdf_path)
+
+            if (not force_reprocess) and cache_file.exists():
+                try:
+                    cached = json.loads(cache_file.read_text(encoding="utf-8")) or {}
+                    if (
+                        cached.get("_pdf_sig") == pdf_sig
+                        and (
+                            cached.get("neto_105") is not None
+                            or cached.get("iva_105") is not None
+                            or cached.get("neto_21") is not None
+                            or cached.get("iva_21") is not None
+                        )
+                    ):
+                        resultados.append({"pdf": pdf_path.name, "ok": True, "reused_cache": True})
+                        ok_count += 1
+                        reused_count += 1
+                        continue
+                except Exception:
+                    pass
+
             # tu OCR “viejo” + parser ARCA (como ya lo tenés)
             fila_arca = parse_pdf_for_arca(pdf_path)
 
@@ -537,6 +623,9 @@ async def ocr_lote(batch_id: str = Form(...)):
                 "numero_comprobante": fila_arca.numero_comprobante,
                 "neto_105": fila_arca.neto_105,
                 "iva_105": fila_arca.iva_105,
+                "neto_21": fila_arca.neto_21,
+                "iva_21": fila_arca.iva_21,
+                "importe_no_gravado": fila_arca.importe_no_gravado,
                 "deducciones": fila_arca.deducciones_total,
                 "deducciones_total": fila_arca.deducciones_total,
                 "retencion_iva": fila_arca.retencion_iva,
@@ -545,10 +634,16 @@ async def ocr_lote(batch_id: str = Form(...)):
                 "cuit_comprador": fila_arca.cuit_comprador,
                 "denominacion": fila_arca.denominacion_comprador,
                 "denominacion_comprador": fila_arca.denominacion_comprador,
+                "reportes": fila_arca.reportes or {},
+                "destino": (fila_arca.reportes or {}).get("destino") if isinstance(fila_arca.reportes, dict) else None,
+                "origen": (fila_arca.reportes or {}).get("origen") if isinstance(fila_arca.reportes, dict) else None,
+                "procedencia_mercaderia": (fila_arca.reportes or {}).get("procedencia_mercaderia") if isinstance(fila_arca.reportes, dict) else None,
+                "grano": (fila_arca.reportes or {}).get("grano") if isinstance(fila_arca.reportes, dict) else None,
+                "_pdf_sig": pdf_sig,
             }
 
             # ✅ guardar cache por pdf (NO volver a llamar OpenAI en export)
-            (cache_dir / f"{pdf_path.stem}.json").write_text(
+            cache_file.write_text(
                 json.dumps(data, ensure_ascii=False, indent=2),
                 encoding="utf-8"
             )
@@ -565,7 +660,7 @@ async def ocr_lote(batch_id: str = Form(...)):
 
     print(
         f"[ocr-lote] batch_id={batch_id} procesados={len(resultados)} "
-        f"con_cache={ok_count} errores={len(resultados) - ok_count}"
+        f"con_cache={ok_count} reutilizados={reused_count} errores={len(resultados) - ok_count}"
     )
 
     prev_status = _read_batch_ocr_status(batch_base_dir)
@@ -586,6 +681,7 @@ async def ocr_lote(batch_id: str = Form(...)):
         "pdfs_en_lote": len(pdfs),
         "procesados": len(resultados),
         "con_cache": ok_count,
+        "reutilizados": reused_count,
         "errores": [r for r in resultados if not r.get("ok")],
         "resultados": resultados,
     }
@@ -619,50 +715,7 @@ async def export_arca(
     if not pdfs:
         raise HTTPException(400, f"No hay PDFs para export_mode={mode} en ese lote")
 
-    headers = load_headers()
-    registros = []
-    errores = []
-
-    cache_dir = batch_base_dir / "ocr_cache"
-    print(f"[export-arca] batch_id={batch_id} export_mode={mode} pdfs_en_export={len(pdfs)}")
-
-    for pdf_path in pdfs:
-        try:
-            cache_file = cache_dir / f"{pdf_path.stem}.json"
-
-            if cache_file.exists():
-                cached = json.loads(cache_file.read_text(encoding="utf-8")) or {}
-                a = cached.get("arca", cached)
-
-                # ✅ ACÁ VA EL ArcaRow(...) (ver punto 2)
-                fila = ArcaRow(
-                    fecha_emision=a.get("fecha_emision"),
-                    tipo_comprobante=a.get("tipo_comprobante") or a.get("tipo"),
-                    punto_venta=a.get("punto_venta") or a.get("pv"),
-                    numero_comprobante=a.get("numero_comprobante") or a.get("nro"),
-                    neto_105=_money(a.get("neto_105")),
-                    iva_105=_money(a.get("iva_105")),
-                    deducciones_total=_money(a.get("deducciones_total") or a.get("deducciones")),
-                    retencion_iva=_money(a.get("retencion_iva")),
-                    importe_neto_a_pagar=_money(a.get("importe_neto_a_pagar")),
-                    cuit_comprador=a.get("cuit_comprador") or a.get("cuit"),
-                    denominacion_comprador=a.get("denominacion_comprador") or a.get("denominacion"),
-                )
-
-            else:
-                # ✅ ESTE ES EL BLOQUE QUE ME PREGUNTASTE “DÓNDE VA”
-                errores.append({
-                    "archivo": pdf_path.name,
-                    "error": "No hay cache (corré OCR Lote antes de exportar)."
-                })
-                print(f"[export-arca] sin_cache pdf={pdf_path.name}")
-                continue
-
-            registros.append(fila.to_record(headers))
-
-        except Exception as exc:
-            errores.append({"archivo": pdf_path.name, "error": str(exc)})
-            print(f"[export-arca] error pdf={pdf_path.name}: {exc}")
+    headers, registros, errores = _build_export_registros(batch_base_dir, pdfs)
 
     if not registros:
         raise HTTPException(
@@ -707,10 +760,330 @@ async def export_arca(
         "reporte": nombre_archivo,
         "url_descarga": f"/descargar/{nombre_archivo}",
     }
+
+
+@app.post("/export-iva-simple-txt")
+async def export_iva_simple_txt(
+    batch_id: str = Form(...),
+    export_mode: str = Form("unificado"),  # unificado | sin_ajuste | con_ajuste
+):
+    batch_base_dir = _batch_base_dir(batch_id)
+    batch_dir = batch_base_dir / "pdfs"
+    if not batch_dir.exists():
+        raise HTTPException(404, "Batch no encontrado")
+
+    pdfs_all = sorted(batch_dir.glob("*.pdf"))
+    if not pdfs_all:
+        raise HTTPException(400, "No hay PDFs en ese batch")
+
+    mode = (export_mode or "unificado").strip().lower()
+    if mode not in {"unificado", "sin_ajuste", "con_ajuste"}:
+        raise HTTPException(400, "export_mode inválido (usar: unificado, sin_ajuste, con_ajuste)")
+
+    if mode == "unificado":
+        pdfs = pdfs_all
+    elif mode == "sin_ajuste":
+        pdfs = [p for p in pdfs_all if not _pdf_has_ajuste(p)]
+    else:
+        pdfs = [p for p in pdfs_all if _pdf_has_ajuste(p)]
+
+    if not pdfs:
+        raise HTTPException(400, f"No hay PDFs para export_mode={mode} en ese lote")
+
+    headers, registros, errores = _build_export_registros(batch_base_dir, pdfs)
+    if not registros:
+        raise HTTPException(
+            status_code=400,
+            detail={
+                "mensaje": "No hay cache (corré OCR Lote antes de exportar).",
+                "errores": errores,
+            },
+        )
+
+    cbte_lines, alicuotas_lines = build_iva_simple_txt_lines(headers, registros)
+    if not cbte_lines:
+        raise HTTPException(400, "No hay comprobantes válidos para generar TXT IVA Simple")
+
+    cbte_name = "LIBRO_IVA_DIGITAL_VENTAS_CBTE.txt"
+    alicuotas_name = "LIBRO_IVA_DIGITAL_VENTAS_ALICUOTAS.txt"
+    zip_name = timestamped_filename(f"iva_simple_{mode}_{batch_id}", "zip")
+    zip_path = REP_DIR / zip_name
+
+    with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+        zf.writestr(cbte_name, "\n".join(cbte_lines) + "\n")
+        zf.writestr(alicuotas_name, ("\n".join(alicuotas_lines) + "\n") if alicuotas_lines else "")
+
+    print(
+        f"[export-iva-simple-txt] batch_id={batch_id} filas={len(cbte_lines)} "
+        f"alicuotas={len(alicuotas_lines)} errores={len(errores)} zip={zip_name}"
+    )
+
+    return {
+        "batch_id": batch_id,
+        "export_mode": mode,
+        "filas_generadas": len(cbte_lines),
+        "alicuotas_generadas": len(alicuotas_lines),
+        "errores": errores,
+        "reporte": zip_name,
+        "archivos": [cbte_name, alicuotas_name],
+        "url_descarga": f"/descargar/{zip_name}",
+    }
 # ========= Helpers =========
 
 
 from datetime import datetime
+
+
+def _build_export_registros(batch_base_dir: Path, pdfs: list[Path]):
+    headers = load_headers()
+    registros = []
+    errores = []
+
+    cache_dir = batch_base_dir / "ocr_cache"
+    for pdf_path in pdfs:
+        try:
+            cache_file = cache_dir / f"{pdf_path.stem}.json"
+
+            if cache_file.exists():
+                cached = json.loads(cache_file.read_text(encoding="utf-8")) or {}
+                a = cached.get("arca", cached)
+                tipo_raw = str(a.get("tipo_comprobante") or a.get("tipo") or "")
+                tipo_digits = "".join(ch for ch in tipo_raw if ch.isdigit())
+                pv_raw = a.get("punto_venta") or a.get("pv")
+                if tipo_digits.startswith("33"):
+                    pv_raw = "00"
+                fila = ArcaRow(
+                    fecha_emision=a.get("fecha_emision"),
+                    tipo_comprobante=tipo_raw,
+                    punto_venta=pv_raw,
+                    numero_comprobante=a.get("numero_comprobante") or a.get("nro"),
+                    neto_105=_money(a.get("neto_105")),
+                    iva_105=_money(a.get("iva_105")),
+                    neto_21=_money(a.get("neto_21")),
+                    iva_21=_money(a.get("iva_21")),
+                    importe_no_gravado=_money(a.get("importe_no_gravado")),
+                    deducciones_total=_money(a.get("deducciones_total") or a.get("deducciones")),
+                    retencion_iva=_money(a.get("retencion_iva")),
+                    importe_neto_a_pagar=_money(a.get("importe_neto_a_pagar")),
+                    cuit_comprador=a.get("cuit_comprador") or a.get("cuit"),
+                    denominacion_comprador=a.get("denominacion_comprador") or a.get("denominacion"),
+                )
+            else:
+                errores.append(
+                    {
+                        "archivo": pdf_path.name,
+                        "error": "No hay cache (corré OCR Lote antes de exportar).",
+                    }
+                )
+                print(f"[export] sin_cache pdf={pdf_path.name}")
+                continue
+
+            registros.append(fila.to_record(headers))
+        except Exception as exc:
+            errores.append({"archivo": pdf_path.name, "error": str(exc)})
+            print(f"[export] error pdf={pdf_path.name}: {exc}")
+
+    return headers, registros, errores
+
+
+def _iter_batch_dirs_sorted() -> list[Path]:
+    if not BATCH_ROOT.exists():
+        return []
+
+    def _batch_sort_key(path: Path) -> tuple[int, str]:
+        name = path.name.replace("batch_", "", 1)
+        if re.fullmatch(r"\d{8}-\d{6}", name):
+            return (1, name)
+        return (0, name)
+
+    return sorted(
+        [p for p in BATCH_ROOT.iterdir() if p.is_dir()],
+        key=_batch_sort_key,
+        reverse=True,
+    )
+
+
+def _find_latest_ready_batch_dir() -> Path | None:
+    for batch_dir in _iter_batch_dirs_sorted():
+        cache_dir = batch_dir / "ocr_cache"
+        if not cache_dir.exists():
+            continue
+
+        cache_files = list(cache_dir.glob("*.json"))
+        if not cache_files:
+            continue
+
+        status = _read_batch_ocr_status(batch_dir)
+        procesados = int(status.get("procesados", 0) or 0)
+        if procesados > 0 or cache_files:
+            return batch_dir
+
+    return None
+
+
+def _batch_dir_for_report(batch_id: str | None = None) -> Path:
+    if batch_id:
+        batch_dir = _batch_base_dir(batch_id)
+        if not batch_dir.exists():
+            raise HTTPException(404, "Batch no encontrado")
+        return batch_dir
+
+    latest = _find_latest_ready_batch_dir()
+    if not latest:
+        raise HTTPException(
+            status_code=404,
+            detail="Todavia no hay lotes analizados para generar este reporte.",
+        )
+    return latest
+
+
+def _safe_str(value) -> str:
+    if value is None:
+        return ""
+    return str(value).strip()
+
+
+def _extract_report_route_fields_from_pdf(pdf_path: Path) -> dict:
+    with pdfplumber.open(pdf_path) as pdf:
+        destino = None
+        procedencia_mercaderia = None
+        puerto = None
+
+        for page in pdf.pages:
+            text = page.extract_text() or ""
+            if not destino:
+                destino = _extract_destino_report(text, page)
+            if not procedencia_mercaderia:
+                procedencia_mercaderia = _extract_procedencia_mercaderia(text) or _find(
+                    [
+                        r"Procedencia[^\r\n]*?:\s*([^\r\n]+)",
+                        r"Procedencia\s+de\s+la\s+Mercader[ií]a[^\r\n]*\s+Localidad\s*:\s*([^\r\n]+)",
+                    ],
+                    text,
+                    prefer_last=True,
+                )
+            if not puerto:
+                puerto = _extract_puerto(page, text) or _find(
+                    [r"Puerto[^\r\n]*?:\s*([^\r\n]+)"],
+                    text,
+                    prefer_last=True,
+                )
+
+        origen = procedencia_mercaderia or puerto
+        return {
+            "destino": destino.strip() if isinstance(destino, str) else destino,
+            "origen": origen.strip() if isinstance(origen, str) else origen,
+            "procedencia_mercaderia": procedencia_mercaderia.strip() if isinstance(procedencia_mercaderia, str) else procedencia_mercaderia,
+            "puerto": puerto.strip() if isinstance(puerto, str) else puerto,
+        }
+
+
+def _enrich_cache_with_report_fields(batch_dir: Path, pdf_path: Path, cached: dict) -> dict:
+    reportes = cached.get("reportes") if isinstance(cached.get("reportes"), dict) else {}
+    arca = cached.get("arca") if isinstance(cached.get("arca"), dict) else cached
+
+    origen = reportes.get("origen") or arca.get("origen") or arca.get("procedencia_mercaderia") or arca.get("puerto")
+    destino = reportes.get("destino") or arca.get("destino")
+
+    if origen and destino and reportes:
+        return cached
+
+    nuevos_reportes = _extract_report_route_fields_from_pdf(pdf_path)
+
+    cached["reportes"] = {
+        "destino": nuevos_reportes.get("destino"),
+        "origen": nuevos_reportes.get("origen"),
+        "procedencia_mercaderia": nuevos_reportes.get("procedencia_mercaderia"),
+        "precio_tn": reportes.get("precio_tn"),
+        "grano": reportes.get("grano") or arca.get("grano"),
+        "flete_tn": reportes.get("flete_tn"),
+        "cantidad_kg": reportes.get("cantidad_kg"),
+        "precio_kg": reportes.get("precio_kg"),
+    }
+
+    cached.update(
+        {
+            "destino": nuevos_reportes.get("destino"),
+            "origen": nuevos_reportes.get("origen"),
+            "procedencia_mercaderia": nuevos_reportes.get("procedencia_mercaderia"),
+            "grano": reportes.get("grano") or arca.get("grano"),
+            "cantidad_kg": reportes.get("cantidad_kg"),
+            "precio_kg": reportes.get("precio_kg"),
+        }
+    )
+
+    return cached
+
+
+def _build_origen_destino_report(batch_id: str | None = None) -> dict:
+    batch_dir = _batch_dir_for_report(batch_id)
+    cache_dir = batch_dir / "ocr_cache"
+    pdf_dir = batch_dir / "pdfs"
+    if not cache_dir.exists():
+        raise HTTPException(404, "El lote seleccionado no tiene cache OCR.")
+
+    rows = []
+    errores = []
+
+    for cache_file in sorted(cache_dir.glob("*.json")):
+        try:
+            cached = json.loads(cache_file.read_text(encoding="utf-8")) or {}
+            pdf_name = _safe_str(cached.get("pdf")) or f"{cache_file.stem}.pdf"
+            pdf_path = pdf_dir / pdf_name
+
+            reportes = cached.get("reportes") if isinstance(cached.get("reportes"), dict) else {}
+            arca = cached.get("arca") if isinstance(cached.get("arca"), dict) else cached
+
+            origen = reportes.get("origen") or arca.get("origen") or arca.get("procedencia_mercaderia") or arca.get("puerto")
+            destino = reportes.get("destino") or arca.get("destino")
+
+            if pdf_path.exists() and (not origen or not destino):
+                cached = _enrich_cache_with_report_fields(batch_dir, pdf_path, cached)
+                try:
+                    cache_file.write_text(
+                        json.dumps(cached, ensure_ascii=False, indent=2),
+                        encoding="utf-8",
+                    )
+                except Exception:
+                    pass
+                reportes = cached.get("reportes") if isinstance(cached.get("reportes"), dict) else {}
+                arca = cached.get("arca") if isinstance(cached.get("arca"), dict) else cached
+                origen = reportes.get("origen") or arca.get("origen") or arca.get("procedencia_mercaderia") or arca.get("puerto")
+                destino = reportes.get("destino") or arca.get("destino")
+
+            row = {
+                "archivo": pdf_name,
+                "fecha_emision": _safe_str(arca.get("fecha_emision")),
+                "numero_comprobante": _safe_str(arca.get("numero_comprobante") or arca.get("nro")),
+                "cuit_comprador": _safe_str(arca.get("cuit_comprador") or arca.get("cuit")),
+                "denominacion_comprador": _safe_str(arca.get("denominacion_comprador") or arca.get("denominacion")),
+                "grano": _safe_str(reportes.get("grano") or arca.get("grano")),
+                "origen": _safe_str(origen),
+                "destino": _safe_str(destino),
+                "procedencia_mercaderia": _safe_str(reportes.get("procedencia_mercaderia") or arca.get("procedencia_mercaderia")),
+            }
+            rows.append(row)
+        except Exception as exc:
+            errores.append({"archivo": cache_file.name, "error": str(exc)})
+
+    total = len(rows)
+    con_origen = sum(1 for row in rows if row["origen"])
+    con_destino = sum(1 for row in rows if row["destino"])
+    rutas_completas = sum(1 for row in rows if row["origen"] and row["destino"])
+
+    return {
+        "batch_id": batch_dir.name.replace("batch_", "", 1),
+        "batch_folder": batch_dir.name,
+        "totales": {
+            "comprobantes": total,
+            "con_origen": con_origen,
+            "con_destino": con_destino,
+            "rutas_completas": rutas_completas,
+            "pendientes": max(total - rutas_completas, 0),
+        },
+        "errores": errores,
+        "items": rows,
+    }
 
 # convierte "37.939.673,04" -> 37939673.04
 def _money(s):
@@ -876,7 +1249,7 @@ def _norm_ws(s: str | None) -> str:
     return re.sub(r"\s+", " ", (s or "").replace("\u00a0", " ")).strip()
 
 
-def _clean_place_candidate(s: str | None) -> str | None:
+def _clean_place_candidate(s: str | None, allow_puerto: bool = False) -> str | None:
     if not s:
         return None
     cand = _norm_ws(s)
@@ -887,7 +1260,7 @@ def _clean_place_candidate(s: str | None) -> str | None:
         return None
 
     up = cand.upper()
-    banned = (
+    banned = [
         "LIQUIDACION",
         "LIQUIDACIÓN",
         "PRIMARIA",
@@ -904,10 +1277,12 @@ def _clean_place_candidate(s: str | None) -> str | None:
         "MERCADERIA",
         "MERCADERÍA",
         "FECHA",
-        "PUERTO",
+        "CUIT",
         "COMPRADOR",
         "VENDEDOR",
-    )
+    ]
+    if not allow_puerto:
+        banned.append("PUERTO")
     if any(b in up for b in banned):
         return None
 
@@ -926,7 +1301,7 @@ def _extract_destino(text: str, page=None) -> str | None:
 
     m = re.search(r"\bDestino\b\s*[:\-]?\s*([^\r\n]+)", t, re.I)
     if m:
-        cand = _clean_place_candidate(m.group(1))
+        cand = _clean_place_candidate(m.group(1), allow_puerto=True)
         if cand:
             return cand
 
@@ -934,18 +1309,43 @@ def _extract_destino(text: str, page=None) -> str | None:
     tt = _norm_ws(t)
     for mm in re.finditer(r"\b\d{1,2}/\d{1,2}/\d{2,4}\s*[,;:]?\s*([A-ZÁÉÍÓÚÜÑ][A-ZÁÉÍÓÚÜÑ\s\-]{2,})",
     tt):
-        cand = _clean_place_candidate(mm.group(1))
+        cand = _clean_place_candidate(mm.group(1), allow_puerto=True)
         if cand:
             return cand
 
     # Localidad + fecha (localidad primero)
     for mm in re.finditer(r"\b([A-ZÁÉÍÓÚÜÑ][A-ZÁÉÍÓÚÜÑ\s\-]{2,})\s*[,;:]?\s*\d{1,2}/\d{1,2}/\d{2,4}\b",
     tt):
-        cand = _clean_place_candidate(mm.group(1))
+        cand = _clean_place_candidate(mm.group(1), allow_puerto=True)
         if cand:
             return cand
 
     return None
+
+
+def _extract_destino_report(text: str, page=None) -> str | None:
+    """
+    Variante más tolerante para reportes:
+    acepta destinos en la primera línea junto a la fecha y permite valores con PUERTO.
+    """
+    t = (text or "").replace("\u00a0", " ")
+    lines = [line.strip() for line in t.splitlines() if line and line.strip()]
+
+    for line in lines[:4]:
+        m = re.match(r"^\d{1,2}/\d{1,2}/\d{2,4}\s*[,;:\-]\s*(.+?)\s*$", line)
+        if m:
+            cand = _clean_place_candidate(m.group(1), allow_puerto=True)
+            if cand:
+                return cand
+
+    for line in lines[:12]:
+        m = re.search(r"\bDestino\b\s*[:\-]?\s*(.+)$", line, re.I)
+        if m:
+            cand = _clean_place_candidate(m.group(1), allow_puerto=True)
+            if cand:
+                return cand
+
+    return _extract_destino(t, page)
 
 
 def _extract_procedencia_mercaderia(text: str) -> str | None:
@@ -1665,7 +2065,7 @@ def _extract_arca_text_fields(page) -> dict:
 
 
     # ================= DATOS EXTRA =================
-    destino = _extract_destino(text, page)
+    destino = _extract_destino_report(text, page)
 
     procedencia_mercaderia = _extract_procedencia_mercaderia(text)
     if not procedencia_mercaderia:
@@ -2210,14 +2610,26 @@ def _pdf_has_ajuste(pdf_path: Path) -> bool:
     return False
 
 
-def _extract_ajuste_debito_credito_totals(pdf) -> tuple[Optional[float], Optional[float]]:
+def _extract_ajuste_debito_credito_totals(pdf) -> tuple[Optional[float], Optional[float], Optional[float]]:
     """
-    Para ajuste unificado: suma Ajuste Debito (+) y resta Ajuste Credito (-)
-    usando neto/iva del bloque OPERACION de cada seccion.
+    Ajuste unificado:
+    - usa AJUSTES POR IMPORTE para calcular gravado/no gravado
+    - firma por página: DEBITO(+) / CREDITO(-)
     """
-    total_neto = 0.0
+    total_neto_gravado = 0.0
     total_iva = 0.0
+    total_no_gravado = 0.0
     found_any = False
+
+    def _norm_upper(text: str) -> str:
+        t = (text or "").upper()
+        return (
+            t.replace("Á", "A")
+            .replace("É", "E")
+            .replace("Í", "I")
+            .replace("Ó", "O")
+            .replace("Ú", "U")
+        )
 
     for p in pdf.pages:
         try:
@@ -2225,42 +2637,156 @@ def _extract_ajuste_debito_credito_totals(pdf) -> tuple[Optional[float], Optiona
         except Exception:
             continue
 
-        sections = list(re.finditer(r"AJUSTE\s+D[ÉE]BITO|AJUSTE\s+CR[ÉE]DITO", t, re.I))
-        if not sections:
+        m = re.search(r"AJUSTES\s+POR\s+IMPORTE(.*?)(?:OPERACI[ÓO]N|OPERACIÃ“N)", t, re.I | re.S)
+        if not m:
+            continue
+        block = m.group(1)
+
+        neto_blk = 0.0
+        iva_blk = 0.0
+        no_grav_blk = 0.0
+        found_row = False
+        for line in block.splitlines():
+            nums = re.findall(r"(?:\d{1,3}(?:[.,]\d{3})+|\d+)[.,]\d{2}", line or "")
+            if len(nums) < 3:
+                continue
+            importe = _money(nums[-3])
+            alic = _money(nums[-2])
+            iva = _money(nums[-1])
+            if importe is None or alic is None or iva is None:
+                continue
+            found_row = True
+            if abs(iva) < 0.0000001 or abs(alic) < 0.0000001:
+                no_grav_blk += importe
+            else:
+                neto_blk += importe
+                iva_blk += iva
+
+        if not found_row:
             continue
 
-        for i, m in enumerate(sections):
-            start = m.start()
-            end = sections[i + 1].start() if i + 1 < len(sections) else len(t)
+        t_norm = _norm_upper(t)
+        if "AJUSTE CREDITO" in t_norm:
+            sign = -1.0
+        elif "AJUSTE DEBITO" in t_norm:
+            sign = 1.0
+        else:
+            sign = 1.0
+
+        total_neto_gravado += sign * neto_blk
+        total_iva += sign * iva_blk
+        total_no_gravado += sign * no_grav_blk
+        found_any = True
+
+    if not found_any:
+        return None, None, None
+    return total_neto_gravado, total_iva, total_no_gravado
+
+
+def _extract_ajuste_debito_credito_totals_v2(pdf) -> tuple[Optional[float], Optional[float], Optional[float], Optional[float], Optional[float]]:
+    """
+    Igual objetivo que la funcion legacy, pero con signo por SECCION:
+    - AJUSTE DEBITO => +
+    - AJUSTE CREDITO => -
+    """
+    total_neto_105 = 0.0
+    total_iva_105 = 0.0
+    total_neto_21 = 0.0
+    total_iva_21 = 0.0
+    total_no_gravado = 0.0
+    found_any = False
+
+    def _norm_upper(text: str) -> str:
+        t = (text or "").upper()
+        return (
+            t.replace("Á", "A")
+            .replace("É", "E")
+            .replace("Í", "I")
+            .replace("Ó", "O")
+            .replace("Ú", "U")
+            .replace("Ã", "A")
+            .replace("Ã‰", "E")
+            .replace("Ã", "I")
+            .replace("Ã“", "O")
+            .replace("Ãš", "U")
+        )
+
+    for p in pdf.pages:
+        try:
+            t = p.extract_text() or ""
+        except Exception:
+            continue
+
+        t_norm = _norm_upper(t)
+        headers = list(re.finditer(r"AJUSTE\s+DEBITO|AJUSTE\s+CREDITO", t_norm, re.I))
+        if not headers:
+            any_adj = re.search(r"AJUSTE", t_norm, re.I)
+            headers = [any_adj] if any_adj else []
+
+        for i, hm in enumerate(headers):
+            if not hm:
+                continue
+            start = hm.start()
+            end = headers[i + 1].start() if i + 1 < len(headers) and headers[i + 1] else len(t)
             chunk = t[start:end]
 
-            neto_txt, iva_txt = _extract_neto_iva_105_from_operacion_block(chunk)
-            neto = _money(neto_txt)
-            iva = _money(iva_txt)
-            if neto is None and iva is None:
+            m = re.search(r"AJUSTES\s+POR\s+IMPORTE(.*?)(?:OPERACI[ÓO]N|OPERACION|OPERACI[ÃÓ]N)", chunk, re.I | re.S)
+            if not m:
                 continue
 
-            sec = (m.group(0) or "").upper()
-            sec_norm = (
-                sec.replace("Á", "A")
-                .replace("É", "E")
-                .replace("Í", "I")
-                .replace("Ó", "O")
-                .replace("Ú", "U")
-            )
-            if "DEBITO" in sec_norm:
-                sign = 1.0
-            elif "CREDITO" in sec_norm:
-                sign = -1.0
-            else:
+            block = m.group(1)
+            neto_105_blk = 0.0
+            iva_105_blk = 0.0
+            neto_21_blk = 0.0
+            iva_21_blk = 0.0
+            no_grav_blk = 0.0
+            found_row = False
+
+            for line in block.splitlines():
+                nums = re.findall(r"(?:\d{1,3}(?:[.,]\d{3})+|\d+)[.,]\d{2}", line or "")
+                if len(nums) < 3:
+                    continue
+                importe = _money(nums[-3])
+                alic = _money(nums[-2])
+                iva = _money(nums[-1])
+                if importe is None or alic is None or iva is None:
+                    continue
+                found_row = True
+                if abs(iva) < 0.0000001 or abs(alic) < 0.0000001:
+                    no_grav_blk += importe
+                elif abs(alic - 10.5) < 0.05:
+                    neto_105_blk += importe
+                    iva_105_blk += iva
+                elif abs(alic - 21.0) < 0.05:
+                    neto_21_blk += importe
+                    iva_21_blk += iva
+                else:
+                    # Fallback: si viene otra alicuota no contemplada, por ahora
+                    # la tratamos como 21 para no perderla en export.
+                    neto_21_blk += importe
+                    iva_21_blk += iva
+
+            if not found_row:
                 continue
-            total_neto += sign * (neto or 0.0)
-            total_iva += sign * (iva or 0.0)
+
+            sec = _norm_upper(hm.group(0))
+            if "CREDITO" in sec:
+                sign = -1.0
+            elif "DEBITO" in sec:
+                sign = 1.0
+            else:
+                sign = 1.0
+
+            total_neto_105 += sign * neto_105_blk
+            total_iva_105 += sign * iva_105_blk
+            total_neto_21 += sign * neto_21_blk
+            total_iva_21 += sign * iva_21_blk
+            total_no_gravado += sign * no_grav_blk
             found_any = True
 
     if not found_any:
-        return None, None
-    return total_neto, total_iva
+        return None, None, None, None, None
+    return total_neto_105, total_iva_105, total_neto_21, total_iva_21, total_no_gravado
 
 def parse_pdf_for_arca(pdf_path: Path) -> ArcaRow:
     with pdfplumber.open(pdf_path) as pdf:
@@ -2346,26 +2872,43 @@ def parse_pdf_for_arca(pdf_path: Path) -> ArcaRow:
 
         neto_105_val = pick_money("neto_105")
         iva_105_val = pick_money("iva_105")
+        neto_21_val = pick_money("neto_21")
+        iva_21_val = pick_money("iva_21")
+        importe_no_gravado_val = pick_money("importe_no_gravado")
         # Si hay bloques de AJUSTE DEBITO/CREDITO, se aplica + debito y - credito.
         # Si no hay, se mantiene la lectura normal.
-        neto_aj, iva_aj = _extract_ajuste_debito_credito_totals(pdf)
-        if neto_aj is not None:
-            neto_105_val = neto_aj
-        if iva_aj is not None:
-            iva_105_val = iva_aj
+        neto_105_aj, iva_105_aj, neto_21_aj, iva_21_aj, no_gravado_aj = _extract_ajuste_debito_credito_totals_v2(pdf)
+        if neto_105_aj is not None:
+            neto_105_val = neto_105_aj
+        if iva_105_aj is not None:
+            iva_105_val = iva_105_aj
+        if neto_21_aj is not None:
+            neto_21_val = neto_21_aj
+        if iva_21_aj is not None:
+            iva_21_val = iva_21_aj
+        if no_gravado_aj is not None:
+            importe_no_gravado_val = no_gravado_aj
         # Fallback de signo para comprobantes de solo credito/debito
-        if neto_aj is None and iva_aj is None:
+        if neto_105_aj is None and iva_105_aj is None and neto_21_aj is None and iva_21_aj is None and no_gravado_aj is None:
             sign_doc = _detect_ajuste_sign_in_pdf(pdf)
             if sign_doc == -1:
                 if neto_105_val is not None:
                     neto_105_val = -abs(neto_105_val)
                 if iva_105_val is not None:
                     iva_105_val = -abs(iva_105_val)
+                if neto_21_val is not None:
+                    neto_21_val = -abs(neto_21_val)
+                if iva_21_val is not None:
+                    iva_21_val = -abs(iva_21_val)
             elif sign_doc == 1:
                 if neto_105_val is not None:
                     neto_105_val = abs(neto_105_val)
                 if iva_105_val is not None:
                     iva_105_val = abs(iva_105_val)
+                if neto_21_val is not None:
+                    neto_21_val = abs(neto_21_val)
+                if iva_21_val is not None:
+                    iva_21_val = abs(iva_21_val)
 
         return ArcaRow(
             fecha_emision=pick("fecha_emision"),
@@ -2376,6 +2919,9 @@ def parse_pdf_for_arca(pdf_path: Path) -> ArcaRow:
             # ✅ ahora toma neto/iva aunque estén en pág 2
             neto_105=neto_105_val,
             iva_105=iva_105_val,
+            neto_21=neto_21_val,
+            iva_21=iva_21_val,
+            importe_no_gravado=importe_no_gravado_val,
 
             # ✅ deducciones: si pág 1 es 0 y pág 2 tiene valor, se queda con pág 2
             deducciones_total=pick_money("deducciones_total"),
@@ -2513,7 +3059,13 @@ def descargar(nombre: str):
     path = REP_DIR / nombre
     if not path.exists():
         raise HTTPException(status_code=404, detail="Reporte no encontrado")
-    media_type = (
-        "text/csv" if path.suffix.lower() == ".csv" else "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-    )
+    suffix = path.suffix.lower()
+    if suffix == ".csv":
+        media_type = "text/csv"
+    elif suffix == ".zip":
+        media_type = "application/zip"
+    elif suffix == ".txt":
+        media_type = "text/plain; charset=utf-8"
+    else:
+        media_type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
     return FileResponse(path, filename=nombre, media_type=media_type)

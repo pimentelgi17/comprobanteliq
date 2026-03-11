@@ -10,6 +10,7 @@
   const btnExportSinAjuste = document.getElementById("btnExportSinAjuste");
   const btnExportConAjuste = document.getElementById("btnExportConAjuste");
   const btnExportUnificado = document.getElementById("btnExportUnificado");
+  const btnExportIvaSimpleTxt = document.getElementById("btnExportIvaSimpleTxt");
 
   const mes = document.getElementById("mes");
   const uploadHint = document.getElementById("uploadHint");
@@ -72,6 +73,7 @@
     if (btnExportUnificado) btnExportUnificado.disabled = !enabled;
     if (btnExportSinAjuste) btnExportSinAjuste.disabled = !enabled;
     if (btnExportConAjuste) btnExportConAjuste.disabled = !enabled;
+    if (btnExportIvaSimpleTxt) btnExportIvaSimpleTxt.disabled = !enabled;
   };
 
   const textOrEmpty = async (res) => {
@@ -321,6 +323,36 @@
     await downloadBlobResponse(res, fallbackName);
   };
 
+  const exportIvaSimpleTxt = async (mode = "unificado") => {
+    const fallbackName = `iva_simple_${mode}.zip`;
+
+    const fd = new FormData();
+    if (!currentBatchId) throw new Error("Primero subi PDFs (no hay lote activo).");
+    fd.append("batch_id", currentBatchId);
+    fd.append("export_mode", mode);
+
+    const res = await fetch("/export-iva-simple-txt", { method: "POST", body: fd });
+    await fetchOrThrow(res);
+
+    const ct = (res.headers.get("content-type") || "").toLowerCase();
+    if (ct.includes("application/json")) {
+      const j = await res.json().catch(() => null);
+      const nombre = extractFilenameFromJson(j);
+      if (!nombre) {
+        throw new Error(`Export TXT devolvio JSON sin nombre de archivo: ${JSON.stringify(j)}`);
+      }
+      const a = document.createElement("a");
+      a.href = `/descargar/${encodeURIComponent(nombre)}`;
+      a.download = nombre;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      return;
+    }
+
+    await downloadBlobResponse(res, fallbackName);
+  };
+
   btnPick?.addEventListener("click", () => pdfInput?.click());
 
   pdfInput?.addEventListener("change", () => {
@@ -406,6 +438,19 @@
   btnExportSinAjuste?.addEventListener("click", async () => runExport("sin_ajuste", "sin ajuste"));
   btnExportConAjuste?.addEventListener("click", async () => runExport("con_ajuste", "con ajuste"));
   btnExportUnificado?.addEventListener("click", async () => runExport("unificado", "unificado"));
+  btnExportIvaSimpleTxt?.addEventListener("click", async () => {
+    if (!canExport) {
+      setHint(expHint, "Primero analiza los PDFs. La descarga se habilita al finalizar.");
+      return;
+    }
+    setHint(expHint, "Generando TXT IVA Simple...");
+    try {
+      await exportIvaSimpleTxt("unificado");
+      setHint(expHint, "Export TXT IVA Simple OK (descargando).");
+    } catch (e) {
+      setHint(expHint, `Error exportando TXT: ${String(e?.message || e)}`);
+    }
+  });
 
   enableActions();
   setExportButtons(false);

@@ -1,0 +1,20 @@
+{
+  "pdf": "liquidacion (6).pdf",
+  "fecha_emision": "06/08/2025",
+  "tipo": "33",
+  "tipo_comprobante": "33",
+  "pv": "",
+  "punto_venta": "",
+  "nro": "330229180060",
+  "numero_comprobante": "330229180060",
+  "neto_105": 246489300.0,
+  "iva_105": 25881376.5,
+  "deducciones": 8885939.26,
+  "deducciones_total": 8885939.26,
+  "retencion_iva": 0.0,
+  "importe_neto_a_pagar": 263484737.24,
+  "cuit": "30710674570",
+  "cuit_comprador": "30710674570",
+  "denominacion": "ROAGRO NEGOCIOS S. A.",
+  "denominacion_comprador": "ROAGRO NEGOCIOS S. A."
+}
