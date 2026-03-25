@@ -1,202 +1,328 @@
-{# templates/dashboard_contador.html #}
 {% extends "base.html" %}
 
-{% block title %}Panel | Contador{% endblock %}
-{% block body_class %}app-bg dash-page{% endblock %}
+{% block title %}Panel principal | Pimex Agro{% endblock %}
+{% block body_class %}app-bg dashboard-page{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{{ url_for('static', path='css/dashboard.css') }}?v=20260301-1">
-{% endblock %}
-
-{% block header_actions %}
-  <div class="user-pill">
-    <span class="user-ava" aria-hidden="true">👨‍💼</span>
-    <span class="user-name">Juan Contador</span>
-    <span class="user-caret" aria-hidden="true">▾</span>
-  </div>
+  <link rel="stylesheet" href="{{ url_for('static', path='css/dashboard.css') }}?v=20260322-growth-recent-clients-1">
 {% endblock %}
 
 {% block content %}
-<div class="dash">
-  <aside class="dash-side" aria-label="Sidebar">
-    <div class="side-card">
-      <div class="side-ava" aria-hidden="true">👨‍💼</div>
-      <div class="side-name">Juan Contador</div>
-      <div class="side-role">Contador Público</div>
-    </div>
+<section class="dashboard-v2 {{ 'single-workspace-dashboard' if dashboard.single_workspace_mode else '' }}">
+  <aside class="dashboard-sidebar">
+    <article class="sidebar-profile">
+      <div class="profile-avatar">{{ (dashboard.welcome_name or 'P')[:1]|upper }}</div>
+      <strong class="profile-name">{{ dashboard.welcome_name or "Usuario Pimex" }}</strong>
+    </article>
 
-    <button class="side-btn" type="button" data-action="add-client">＋ Agregar cliente</button>
+    {% if dashboard.single_workspace_mode %}
+      <a class="sidebar-cta" href="{{ dashboard.processing_href }}">
+        <span class="sidebar-cta-plus">+</span>
+        <span>Abrir espacio</span>
+      </a>
+    {% endif %}
 
-    <div class="side-section">
-      <div class="side-title">
-        <span>Mis Clientes</span>
-        <span class="side-chevron" aria-hidden="true">▴</span>
+    <article class="sidebar-block">
+      <div class="sidebar-block-head">
+        <h2>{{ "Mi espacio" if dashboard.single_workspace_mode else "Mis clientes" }}</h2>
+        <span>{{ dashboard.clients_preview|length }}</span>
       </div>
 
-      <nav class="side-list" aria-label="Clientes">
-        <a class="side-item is-active" href="#" data-client="Empresa Agro S.A.">
-          <span class="side-dot" aria-hidden="true">▦</span> Empresa Agro S.A.
-        </a>
-        <a class="side-item" href="#" data-client="Los Hermanos S.R.L.">
-          <span class="side-dot" aria-hidden="true">▦</span> Los Hermanos S.R.L.
-        </a>
-        <a class="side-item" href="#" data-client="Campos del Sur">
-          <span class="side-dot" aria-hidden="true">▦</span> Campos del Sur
-        </a>
-        <a class="side-item" href="#" data-client="Productores Unidos S.A.">
-          <span class="side-dot" aria-hidden="true">▦</span> Productores Unidos S.A.
-        </a>
-      </nav>
+      {% if dashboard.clients_preview %}
+        <nav class="sidebar-clients" aria-label="{{ 'Espacio de trabajo' if dashboard.single_workspace_mode else 'Clientes' }}">
+          {% for item in dashboard.clients_preview %}
+            <a class="sidebar-client {{ 'is-active' if item.is_active else '' }}" href="{{ item.href }}">
+              <span class="sidebar-client-dot"></span>
+              <span>{{ item.name }}</span>
+            </a>
+          {% endfor %}
+        </nav>
+      {% else %}
+        <div class="sidebar-empty">
+          <strong>{{ "Todavia no tenes espacio activo" if dashboard.single_workspace_mode else "Todavia no tenes clientes" }}</strong>
+          <p>{{ "Se va a crear automaticamente cuando empieces a procesar." if dashboard.single_workspace_mode else "Crea el primero para empezar a procesar liquidaciones dentro de su espacio." }}</p>
+        </div>
+      {% endif %}
+    </article>
+
+    <div class="sidebar-links">
+      <a class="sidebar-link" href="/planes">Plan y consumo</a>
+      {% if not dashboard.single_workspace_mode %}
+        <a class="sidebar-link" href="/clientes">Configuracion de clientes</a>
+      {% endif %}
     </div>
 
-    <div class="side-bottom">
-      <a class="side-foot" href="#" data-action="settings">⚙️ Configuración</a>
-      <a class="side-foot" href="#" data-action="support">💬 Soporte</a>
-    </div>
+    {% if dashboard.single_workspace_mode %}
+      <article class="sidebar-illustration-card" aria-label="Asistente Pimex">
+        <div class="sidebar-illustration-scene">
+          <img src="{{ url_for('static', path='img/robot%20.png') }}" alt="Robot Pimex" class="sidebar-illustration-image">
+        </div>
+        <div class="sidebar-illustration-copy">
+          <strong>Tu asistente Pimex</strong>
+          <p>Convierte PDFs en CSV y TXT listos para usar en tu circuito contable.</p>
+        </div>
+      </article>
+    {% endif %}
   </aside>
 
-  <section class="dash-main" aria-label="Contenido">
-    <header class="dash-hero">
-      <div>
-        <h1 class="dash-h1">Bienvenido, Juan <span aria-hidden="true">👋</span></h1>
-        <p class="dash-sub">SaaS de liquidación de granos para contadores.</p>
+  <div class="dashboard-main">
+    <section class="hero-panel">
+      <div class="hero-copy">
+        <p class="hero-kicker">Inicio</p>
+        <h1>Bienvenido/a{% if dashboard.welcome_name %}, {{ dashboard.welcome_name }}{% endif %}</h1>
       </div>
-
-      <div class="dash-filters">
-        <label class="search">
-          <span class="search-ico" aria-hidden="true">🔎</span>
-          <input id="q" type="search" placeholder="Buscar cliente, CUIT o palabra clave" />
-        </label>
-
-        <button class="month" type="button" id="monthBtn" aria-label="Mes">
-          <span class="month-ico" aria-hidden="true">🗓️</span>
-          <span id="monthTxt">Abril 2024</span>
-          <span class="month-caret" aria-hidden="true">▾</span>
-        </button>
+      <div class="hero-subcopy">
+        <p>{{ "Procesa liquidaciones de granos en minutos y obtene tus exportaciones listas." if dashboard.single_workspace_mode else "Gestiona liquidaciones de granos, clientes y exportaciones desde un solo lugar." }}</p>
       </div>
-    </header>
+    </section>
 
-    <div class="dash-grid">
-      <section class="panel panel-wide" aria-label="KPIs y Top clientes">
-        <div class="panel-head">
-          <h2>Top 5 Clientes en abril 2024</h2>
-        </div>
+    <section class="status-strip" id="plan-consumo">
+      {% for card in dashboard.summary_cards %}
+        <article class="status-card status-card-{{ card.tone or 'neutral' }}">
+          <span class="status-label">{{ card.label }}</span>
+          <strong class="status-value">{{ card.value }}</strong>
+          <span class="status-meta">{{ card.meta }}</span>
+        </article>
+      {% endfor %}
+    </section>
 
-        <div class="kpis">
-          <div class="kpi kpi-green">
-            <div class="kpi-ico" aria-hidden="true">🌾</div>
-            <div>
-              <div class="kpi-num">76</div>
-              <div class="kpi-lbl">Liquidaciones de granos procesadas</div>
-            </div>
-          </div>
-
-          <div class="kpi kpi-wheat">
-            <div class="kpi-ico" aria-hidden="true">🐄</div>
-            <div>
-              <div class="kpi-num">32</div>
-              <div class="kpi-lbl">Liquidaciones de hacienda procesadas</div>
-            </div>
-          </div>
-        </div>
-
-        <div class="table-wrap">
-          <div class="table-head">
-            <h3>Top 5 Clientes en abril 2024</h3>
-            <button class="ghost" type="button" data-action="view-all">Ver todos</button>
-          </div>
-
-          <table class="table">
-            <thead>
-              <tr>
-                <th>Cliente</th>
-                <th>CUIT</th>
-                <th>Monto Neto Gravado</th>
-                <th>IVA 10,5%</th>
-                <th>Operaciones</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>Empresa Agro S.A.</td>
-                <td>30-50679216-5</td>
-                <td>$ 3.210.570</td>
-                <td>$ 337.109</td>
-                <td>3.777</td>
-              </tr>
-              <tr>
-                <td>Los Hermanos S.R.L.</td>
-                <td>30-50679216-5</td>
-                <td>$ 3.335.190</td>
-                <td>$ 350.195</td>
-                <td>371</td>
-              </tr>
-              <tr>
-                <td>Campos del Sur</td>
-                <td>30-50679216-3</td>
-                <td>$ 2.992.816</td>
-                <td>$ 314.246</td>
-                <td>317</td>
-              </tr>
-              <tr>
-                <td>Rodríguez Agropecuaria</td>
-                <td>30-50679722-2</td>
-                <td>$ 2.794.379</td>
-                <td>$ 293.409</td>
-                <td>330</td>
-              </tr>
-              <tr>
-                <td>López Ganadera</td>
-                <td>30-50679216-9</td>
-                <td>$ 2.885.590</td>
-                <td>$ 302.987</td>
-                <td>16</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+    {% if dashboard.single_workspace_mode %}
+      <section class="dashboard-basic-cta">
+        <a class="dashboard-basic-cta-button" href="{{ dashboard.processing_href }}">Procesar liquidaciones</a>
+        <p>Subi tus PDFs y genera exportaciones automaticas.</p>
       </section>
 
-      <aside class="panel panel-tasks" aria-label="Mis tareas">
-        <div class="panel-head">
-          <h2>Mis Tareas</h2>
-        </div>
+      {% if dashboard.latest_period_summary %}
+        <section class="dashboard-period-summary">
+          <div class="dashboard-period-summary-head">
+            <div>
+              <p class="panel-kicker">Ultimo periodo procesado</p>
+              <h2>Resumen del ultimo periodo</h2>
+            </div>
+            <a class="dashboard-period-summary-link" href="/planes">Ver mi plan</a>
+          </div>
 
-        <div class="task task-wheat">
-          <div class="task-ico" aria-hidden="true">✅</div>
-          <div>
-            <div class="task-title">2 conciliaciones pendientes</div>
-            <div class="task-sub">Controlá dos operaciones pendientes de revisión</div>
+          <div class="dashboard-period-summary-grid">
+            <article class="period-metric-card">
+              <div class="period-metric-head">
+                <span class="period-metric-icon period-metric-icon-sales" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <path d="M4 19V11M10 19V5M16 19V9M22 19H2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </span>
+                <strong>Ventas netas</strong>
+              </div>
+              <div class="period-metric-value">${{ "{:,.0f}".format(dashboard.latest_period_summary.ventas_netas).replace(",", ".") }}</div>
+              <p>Periodo: {{ dashboard.latest_period_summary.period_label }}</p>
+            </article>
+
+            <article class="period-metric-card period-metric-card-alt">
+              <div class="period-metric-head">
+                <span class="period-metric-icon period-metric-icon-expense" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <path d="M7 3H17L20 6V19L17.5 21L15 19L12.5 21L10 19L7.5 21L5 19V6L7 3Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+                    <path d="M9 9H15M9 13H15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                  </svg>
+                </span>
+                <strong>Gastos detectados</strong>
+              </div>
+              <div class="period-metric-value">${{ "{:,.0f}".format(dashboard.latest_period_summary.gastos_total).replace(",", ".") }}</div>
+              <p>Periodo: {{ dashboard.latest_period_summary.period_label }}</p>
+            </article>
+          </div>
+        </section>
+      {% endif %}
+
+      <section class="dashboard-basic-benefits-shell">
+        <div class="dashboard-basic-benefits-wrap">
+          <div class="dashboard-basic-benefits-head">
+            <p class="panel-kicker">Plan Basico</p>
+            <h2>Lo que incluye tu plan</h2>
+            <div class="dashboard-basic-benefits-intro">
+              <strong>Menos carga manual, mas control y orden en tus liquidaciones.</strong>
+              <p>Procesa, ordena y exporta tus PDFs en minutos desde un solo lugar.</p>
+              <p>Genera archivos listos para sistemas contables y Libro IVA Digital, sin errores ni reprocesos.</p>
+            </div>
+          </div>
+
+          <div class="dashboard-basic-benefits">
+            <article class="dashboard-basic-benefit">
+              <span class="dashboard-basic-benefit-kicker">Flujo simple</span>
+              <strong>Procesa PDFs en un solo paso</strong>
+              <p>Carga el periodo, analiza el lote y trabaja desde un espacio unico y ordenado.</p>
+            </article>
+            <article class="dashboard-basic-benefit">
+              <span class="dashboard-basic-benefit-kicker">CSV listos</span>
+              <strong>Importacion equivalente a ARCA</strong>
+              <p>Obtene archivos preparados para importar en sistemas contables con estructura equivalente a ARCA.</p>
+            </article>
+            <article class="dashboard-basic-benefit">
+              <span class="dashboard-basic-benefit-kicker">TXT listos</span>
+              <strong>Libro IVA Digital sin reprocesos</strong>
+              <p>Genera TXT listos para subir directamente a Libro IVA Digital y ahorrar carga manual.</p>
+            </article>
           </div>
         </div>
+      </section>
+    {% else %}
+    <section class="dashboard-content-grid {{ 'dashboard-content-grid-single' if dashboard.single_workspace_mode else '' }}">
+      <div class="dashboard-left-column">
+        <article class="dashboard-panel dashboard-panel-primary">
+          {% if dashboard.mode in ['trial', 'free'] %}
+            <div class="panel-head">
+              <div>
+                <p class="panel-kicker">Accion principal</p>
+                <h2>{{ dashboard.primary_action.title }}</h2>
+              </div>
+            </div>
+            <p class="panel-copy">{{ dashboard.primary_action.body }}</p>
+            <div class="dashboard-progress-wrap">
+              <div class="dashboard-progress">
+                <span style="width: {{ dashboard.usage.progress_percent }}%"></span>
+              </div>
+              <p>{{ dashboard.usage.summary }}. {{ dashboard.usage.note }}</p>
+            </div>
+            <div class="panel-actions">
+              <a class="btn btn-solid" href="{{ dashboard.primary_action.button_href }}">{{ dashboard.primary_action.button_label }}</a>
+              <a class="btn btn-outline" href="{{ dashboard.upgrade_cta.button_href }}">{{ dashboard.upgrade_cta.button_label }}</a>
+            </div>
+          {% else %}
+            <article class="dashboard-growth-plan-inline">
+              <div class="dashboard-growth-plan-copy">
+                <p class="panel-kicker">Plan</p>
+                <h2>Plan y consumo</h2>
+                <strong>{{ dashboard.usage.summary }}</strong>
+                <p>{{ dashboard.usage.status_text }}</p>
+              </div>
+              <div class="dashboard-progress dashboard-progress-soft dashboard-growth-plan-progress">
+                <span style="width: {{ dashboard.usage.progress_percent }}%"></span>
+              </div>
+            </article>
 
-        <a class="task task-green" href="/comprobantes">
-  <div class="task-ico" aria-hidden="true">📄</div>
-  <div>
-    <div class="task-title">Procesar Comprobantes</div>
-    <div class="task-sub">Sube los PDF de liquidaciones para procesar</div>
+            <section class="dashboard-basic-cta dashboard-growth-cta">
+              <a class="dashboard-basic-cta-button" href="/clientes">Ir a clientes</a>
+              <p>
+                Revisa tus clientes, entra al espacio de cada uno o agrega uno nuevo para comenzar a procesar liquidaciones y generar exportaciones.
+              </p>
+            </section>
+          {% endif %}
+        </article>
+
+        <article class="dashboard-panel">
+          <div class="panel-head">
+            <div>
+              <p class="panel-kicker">Actividad</p>
+              <h2>{{ "Actividad reciente" if dashboard.single_workspace_mode else "Ultimos clientes usados" }}</h2>
+            </div>
+          </div>
+
+          {% if not dashboard.single_workspace_mode %}
+            {% if dashboard.recent_clients_summary %}
+              <div class="recent-clients-grid">
+                {% for item in dashboard.recent_clients_summary %}
+                  <a class="recent-client-card" href="{{ item.href }}">
+                    <div class="recent-client-head">
+                      <strong>{{ item.client_name }}</strong>
+                      <span>{{ item.period_label }}</span>
+                    </div>
+                    <div class="recent-client-stats">
+                      <div class="recent-client-stat">
+                        <span>Procesadas</span>
+                        <strong>{{ item.procesadas }}</strong>
+                      </div>
+                      <div class="recent-client-stat">
+                        <span>Ventas netas</span>
+                        <strong>${{ "{:,.0f}".format(item.ventas_netas).replace(",", ".") }}</strong>
+                      </div>
+                      <div class="recent-client-stat recent-client-stat-warm">
+                        <span>Gastos</span>
+                        <strong>${{ "{:,.0f}".format(item.gastos_total).replace(",", ".") }}</strong>
+                      </div>
+                    </div>
+                  </a>
+                {% endfor %}
+              </div>
+            {% else %}
+              <div class="panel-empty">
+                <strong>Todavia no tenes clientes procesados</strong>
+                <p>Cuando empieces a trabajar con distintos clientes, vas a ver aqui sus ultimos periodos y resumenes.</p>
+              </div>
+            {% endif %}
+          {% elif dashboard.recent_activity %}
+            <div class="activity-table">
+              {% for item in dashboard.recent_activity %}
+                <a class="activity-row" href="{{ item.href }}">
+                  <div class="activity-text">
+                    <strong>{{ item.title }}</strong>
+                    <span>Cliente: {{ item.client_name }}</span>
+                    <span>Periodo: {{ item.period_label }}</span>
+                    <span>Estado: {{ item.status_label }}</span>
+                  </div>
+                  <span class="activity-date">{{ item.date_label }}</span>
+                </a>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="panel-empty">
+              <strong>Todavia no tenes actividad reciente</strong>
+              <p>Cuando empieces a procesar liquidaciones, vas a ver aqui los ultimos movimientos.</p>
+            </div>
+          {% endif %}
+        </article>
+
+        {% if not dashboard.single_workspace_mode and dashboard.mode not in ['trial', 'free'] %}
+          <section class="dashboard-growth-benefits-shell">
+            <div class="dashboard-growth-benefits-wrap">
+              <div class="dashboard-basic-benefits-head">
+                <p class="panel-kicker">Plan Crecimiento</p>
+                <h2>Lo que incluye tu plan</h2>
+                <div class="dashboard-basic-benefits-intro dashboard-growth-benefits-intro">
+                  <strong>Mas control, mas clientes y una operacion contable mejor organizada.</strong>
+                  <p>Trabaja con multiples clientes, conserva historial real por periodo y centraliza la gestion desde un solo panel.</p>
+                  <p>Accede a reportes, exportaciones y seguimiento continuo para operar con una vista mas profesional del estudio.</p>
+                </div>
+              </div>
+
+              <div class="dashboard-basic-benefits dashboard-growth-benefits-grid">
+                <article class="dashboard-basic-benefit dashboard-growth-benefit">
+                  <span class="dashboard-basic-benefit-kicker">Multi-cliente</span>
+                  <strong>Gestiona varios espacios</strong>
+                  <p>Accede a cada cliente desde un mismo panel y entra al detalle de sus periodos, lotes y exportaciones.</p>
+                </article>
+                <article class="dashboard-basic-benefit dashboard-growth-benefit">
+                  <span class="dashboard-basic-benefit-kicker">Historial real</span>
+                  <strong>Consulta periodos anteriores</strong>
+                  <p>Revisa comprobantes procesados, filtra por periodo o comprador y evita volver a subir archivos.</p>
+                </article>
+                <article class="dashboard-basic-benefit dashboard-growth-benefit">
+                  <span class="dashboard-basic-benefit-kicker">Reportes y control</span>
+                  <strong>Exporta y analiza con mas profundidad</strong>
+                  <p>Trabaja con CSV, TXT, Excel y reportes avanzados para mantener una operacion mas completa y ordenada.</p>
+                </article>
+              </div>
+            </div>
+          </section>
+        {% endif %}
+
+        {% if dashboard.single_workspace_mode %}
+          <article class="dashboard-panel dashboard-cta-panel">
+            <div class="dashboard-cta-copy">
+              <p class="panel-kicker">Acceso principal</p>
+              <h2>Procesa tus liquidaciones de grano</h2>
+              <p class="dashboard-cta-text">
+                Subi PDFs, analiza el lote y obtene <strong>CSV equivalentes a ARCA</strong> y
+                <strong>TXT listos para Libro IVA Digital</strong>, preparados para usar en tu trabajo contable.
+              </p>
+            </div>
+            <div class="dashboard-cta-actions">
+              <a class="btn btn-solid dashboard-cta-button" href="{{ dashboard.processing_href }}">Abrir espacio de trabajo</a>
+            </div>
+          </article>
+        {% endif %}
+      </div>
+
+    </section>
+    {% endif %}
   </div>
-</a>
-
-        <button class="task" type="button" data-action="csv">
-          <div class="task-ico" aria-hidden="true">⬇️</div>
-          <div>
-            <div class="task-title">Descargar CSV ARCA</div>
-            <div class="task-sub">Exporta el subdiario de abril en formato ARCA</div>
-          </div>
-        </button>
-
-        <button class="task" type="button" data-action="txt">
-          <div class="task-ico" aria-hidden="true">⬇️</div>
-          <div>
-            <div class="task-title">Descargar TXT ARCA</div>
-            <div class="task-sub">Genera el archivo TXT para importar en ARCA</div>
-          </div>
-        </button>
-      </aside>
-    </div>
-  </section>
-</div>
-
-<script src="{{ url_for('static', path='js/dashboard.js') }}?v=20260301-1"></script>
+</section>
 {% endblock %}

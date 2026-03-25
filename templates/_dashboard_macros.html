@@ -1,0 +1,53 @@
+{% macro summary_card(card) -%}
+  <article class="summary-card tone-{{ card.tone or 'neutral' }}">
+    <p class="summary-label">{{ card.label }}</p>
+    <strong class="summary-value">{{ card.value }}</strong>
+    <p class="summary-meta">{{ card.meta }}</p>
+  </article>
+{%- endmacro %}
+
+{% macro quick_action(action) -%}
+  {% if action.locked %}
+    <article class="quick-card is-locked" aria-disabled="true">
+      <div class="quick-card-head">
+        <h3>{{ action.title }}</h3>
+        <span class="quick-badge">{{ action.badge }}</span>
+      </div>
+      <p>{{ action.description }}</p>
+      <span class="quick-link is-disabled">Desbloquea esta funcion</span>
+    </article>
+  {% else %}
+    <a class="quick-card" href="{{ action.href }}">
+      <div class="quick-card-head">
+        <h3>{{ action.title }}</h3>
+        <span class="quick-badge">{{ action.badge }}</span>
+      </div>
+      <p>{{ action.description }}</p>
+      <span class="quick-link">Abrir modulo</span>
+    </a>
+  {% endif %}
+{%- endmacro %}
+
+{% macro activity_item(item) -%}
+  <a class="activity-item" href="{{ item.href }}">
+    <div class="activity-copy">
+      <strong>{{ item.title }}</strong>
+      <p>Cliente: {{ item.client_name }}</p>
+      <p>Periodo: {{ item.period_label }}</p>
+      <p>Estado: {{ item.status_label }}</p>
+    </div>
+    <span class="activity-date">{{ item.date_label }}</span>
+  </a>
+{%- endmacro %}
+
+{% macro feature_row(feature) -%}
+  <div class="feature-row {{ 'is-disabled' if not feature.available else '' }}">
+    <span class="feature-dot" aria-hidden="true"></span>
+    <span>{{ feature.label }}</span>
+    {% if feature.available %}
+      <span class="feature-pill">Incluido</span>
+    {% else %}
+      <span class="feature-pill is-locked">Plan Pro</span>
+    {% endif %}
+  </div>
+{%- endmacro %}

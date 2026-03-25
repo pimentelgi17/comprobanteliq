@@ -23,19 +23,60 @@ def build_iva_simple_txt_lines(
             pv = "00000"
         nro_desde = _zfill_digits(_pick(record, "numero de comprobante"), 20)
         nro_hasta = _zfill_digits(_pick(record, "numero de comprobante hasta"), 20) or nro_desde
-        tipo_doc = _zfill_digits(_pick(record, "tipo doc. comprador", "tipo doc comprador"), 2) or "80"
-        nro_doc = _zfill_digits(_pick(record, "nro. doc. comprador", "nro doc comprador"), 20)
-        denominacion = _rpad_text(_pick(record, "denominacion comprador"), 30)
+        tipo_doc = _zfill_digits(
+            _pick(
+                record,
+                "tipo doc. comprador",
+                "tipo doc comprador",
+                "tipo doc. vendedor",
+                "tipo doc vendedor",
+                "codigo de documento del vendedor",
+                "tipo doc. proveedor",
+                "tipo doc proveedor",
+            ),
+            2,
+        ) or "80"
+        nro_doc = _zfill_digits(
+            _pick(
+                record,
+                "nro. doc. comprador",
+                "nro doc comprador",
+                "nro. doc. vendedor",
+                "nro doc vendedor",
+                "identificacion del vendedor",
+                "nro. doc. proveedor",
+                "nro doc proveedor",
+            ),
+            20,
+        )
+        denominacion = _rpad_text(
+            _pick(
+                record,
+                "denominacion comprador",
+                "denominacion vendedor",
+                "apellido y nombre o denominacion del vendedor",
+                "denominacion proveedor",
+            ),
+            30,
+        )
 
-        importe_total = _to_decimal(_pick(record, "importe total"))
-        imp_no_gravado = _to_decimal(_pick(record, "importe no gravado"))
+        importe_total = _to_decimal(_pick(record, "importe total", "importe total de la operacion"))
+        imp_no_gravado = _to_decimal(
+            _pick(record, "importe no gravado", "importe de conceptos que no integran el precio neto gravado")
+        )
         percep_no_cat = _to_decimal(_pick(record, "percepcion a no categorizados"))
-        imp_exento = _to_decimal(_pick(record, "importe exento"))
+        imp_exento = _to_decimal(_pick(record, "importe exento", "importe exento de iva"))
         per_otros_imp_nac = _to_decimal(
-            _pick(record, "importe de per. o pagos a cta. de otros imp. nac.")
+            _pick(
+                record,
+                "importe de per. o pagos a cta. de otros imp. nac.",
+                "importe de percepciones o pagos a cuenta de iva",
+            )
         )
         per_iibb = _to_decimal(_pick(record, "importe de percepciones de ingresos brutos"))
-        imp_mun = _to_decimal(_pick(record, "importe de impuestos municipales"))
+        imp_mun = _to_decimal(
+            _pick(record, "importe de impuestos municipales", "importe de percepciones de impuestos municipales")
+        )
         imp_int = _to_decimal(_pick(record, "importe de impuestos internos"))
         imp_otros_tributos = _to_decimal(_pick(record, "importe otros tributos"))
         fecha_vto = _to_fecha_yyyymmdd(_pick(record, "fecha de vencimiento del pago"), allow_empty=True)
@@ -59,7 +100,7 @@ def build_iva_simple_txt_lines(
         )
         # Caso mixto (gravado + no gravado): conservar no gravado del CSV.
         # Solo si NO hay gravado, usar todo el total como no gravado.
-        if not has_gravado:
+        if not has_gravado and _is_zero(imp_otros_tributos):
             imp_no_gravado = importe_total
 
         alic_rows = _build_alicuotas(
@@ -128,6 +169,87 @@ def generate_from_csv_path(csv_path: Path | str) -> tuple[list[str], list[str]]:
     return build_iva_simple_txt_lines(headers, rows)
 
 
+def build_iva_simple_compras_txt_lines(
+    headers: list[str], rows: list[list[str | int | float]]
+) -> tuple[list[str], list[str]]:
+    cbte_lines: list[str] = []
+    alicuotas_lines: list[str] = []
+
+    for row in rows:
+        record = {_norm(h): (row[i] if i < len(row) else "") for i, h in enumerate(headers)}
+
+        fecha = _to_fecha_yyyymmdd(_pick(record, "fecha de emision"))
+        tipo = _zfill_digits(_pick(record, "tipo de comprobante"), 3) or "001"
+        pv = _zfill_digits(_pick(record, "punto de venta"), 5)
+        nro = _zfill_digits(_pick(record, "numero de comprobante"), 20)
+        despacho = " " * 16
+        tipo_doc = _zfill_digits(_pick(record, "tipo doc. vendedor", "tipo doc vendedor"), 2) or "80"
+        nro_doc = _zfill_digits(_pick(record, "nro. doc. vendedor", "nro doc vendedor"), 20)
+        denominacion = _rpad_text(_pick(record, "denominacion vendedor"), 30)
+
+        importe_total = _to_decimal(_pick(record, "importe total"))
+        imp_no_gravado = _to_decimal(_pick(record, "importe no gravado"))
+        percep_no_cat = _to_decimal(_pick(record, "percepcion a no categorizados"))
+        imp_exento = _to_decimal(_pick(record, "importe exento"))
+        per_otros_imp_nac = _to_decimal(_pick(record, "importe de per. o pagos a cta. de otros imp. nac."))
+        per_iibb = _to_decimal(_pick(record, "importe de percepciones de ingresos brutos"))
+        imp_mun = _to_decimal(_pick(record, "importe de impuestos municipales"))
+        per_iva = _to_decimal(_pick(record, "importe de percepciones o pagos a cuenta de iva"))
+        imp_int = _to_decimal(_pick(record, "importe de impuestos internos"))
+        # Libro IVA Digital Compras Ordinarias: estos importes no gravados por otros impuestos
+        # no participan en el TXT que subimos a ARCA, aunque sí queden en el CSV.
+        imp_otros_tributos = Decimal("0")
+        cred_fiscal = _to_decimal(_pick(record, "credito fiscal computable", "total iva"))
+        moneda = _fmt_moneda(_pick(record, "moneda original"))
+        tipo_cambio = _fmt_tipo_cambio_10(_to_decimal(_pick(record, "tipo de cambio"), Decimal("1")))
+
+        neto_105 = _to_decimal(_pick(record, "neto gravado iva 10,5%"))
+        iva_105 = _to_decimal(_pick(record, "importe iva 10,5%"))
+        neto_21 = _to_decimal(_pick(record, "neto gravado iva 21%"))
+        iva_21 = _to_decimal(_pick(record, "importe iva 21%"))
+        importe_total = neto_105 + iva_105 + neto_21 + iva_21
+
+        alic_rows = _build_compras_alicuotas(tipo, pv, nro, tipo_doc, nro_doc, neto_105, iva_105, neto_21, iva_21)
+        cantidad_alic = str(min(len(alic_rows), 9))
+        codigo_operacion = " "
+        cuit_corredor = "0" * 11
+        denom_corredor = " " * 30
+        iva_comision = Decimal("0")
+
+        cbte_lines.append(
+            (
+                f"{fecha}"
+                f"{tipo}"
+                f"{pv}"
+                f"{nro}"
+                f"{despacho}"
+                f"{tipo_doc}"
+                f"{nro_doc}"
+                f"{denominacion}"
+                f"{_fmt_amount_15(importe_total)}"
+                f"{_fmt_amount_15(imp_no_gravado)}"
+                f"{_fmt_amount_15(percep_no_cat)}"
+                f"{_fmt_amount_15(imp_exento)}"
+                f"{_fmt_amount_15(per_otros_imp_nac)}"
+                f"{_fmt_amount_15(per_iibb)}"
+                f"{_fmt_amount_15(imp_mun)}"
+                f"{_fmt_amount_15(imp_int)}"
+                f"{moneda}"
+                f"{tipo_cambio}"
+                f"{cantidad_alic}"
+                f"{codigo_operacion}"
+                f"{_fmt_amount_15(cred_fiscal)}"
+                f"{_fmt_amount_15(imp_otros_tributos)}"
+                f"{cuit_corredor}"
+                f"{denom_corredor}"
+                f"{_fmt_amount_15(iva_comision)}"
+            )
+        )
+        alicuotas_lines.extend(alic_rows)
+
+    return cbte_lines, alicuotas_lines
+
+
 def _build_alicuotas(
     tipo: str,
     pv: str,
@@ -148,6 +270,25 @@ def _build_alicuotas(
         out.append(f"{tipo}{pv}{nro_desde}{_fmt_amount_15(neto_21)}0005{_fmt_amount_15(iva_21)}")
     if not out:
         out.append(f"{tipo}{pv}{nro_desde}{_fmt_amount_15(Decimal('0'))}0003{_fmt_amount_15(Decimal('0'))}")
+    return out
+
+
+def _build_compras_alicuotas(
+    tipo: str,
+    pv: str,
+    nro: str,
+    tipo_doc: str,
+    nro_doc: str,
+    neto_105: Decimal,
+    iva_105: Decimal,
+    neto_21: Decimal,
+    iva_21: Decimal,
+) -> list[str]:
+    out: list[str] = []
+    if not _is_zero(neto_105) or not _is_zero(iva_105):
+        out.append(f"{tipo}{pv}{nro}{tipo_doc}{nro_doc}{_fmt_amount_15(neto_105)}0004{_fmt_amount_15(iva_105)}")
+    if not _is_zero(neto_21) or not _is_zero(iva_21):
+        out.append(f"{tipo}{pv}{nro}{tipo_doc}{nro_doc}{_fmt_amount_15(neto_21)}0005{_fmt_amount_15(iva_21)}")
     return out
 
 

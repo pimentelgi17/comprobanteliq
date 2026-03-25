@@ -1,0 +1,56 @@
+{
+  "pdf": "liquidacion (4) PASADA.pdf",
+  "fecha_emision": "11/02/2026",
+  "tipo": "33",
+  "tipo_comprobante": "33",
+  "pv": "",
+  "punto_venta": "",
+  "nro": "330130561232",
+  "numero_comprobante": "330130561232",
+  "neto_105": 84224654.0,
+  "iva_105": 8843588.67,
+  "neto_21": null,
+  "iva_21": null,
+  "importe_no_gravado": null,
+  "deducciones": 1429620.8,
+  "deducciones_total": 1429620.8,
+  "deducciones_items": [
+    {
+      "concepto": "Otras Deducciones",
+      "detalle": "PER IVA RG3337 GRAL",
+      "base_calculo": 34587.6,
+      "alicuota": 0.0,
+      "importe_iva": 0.0,
+      "deducciones": 34587.6
+    },
+    {
+      "concepto": "Otras Deducciones",
+      "detalle": "ALMACENAJE",
+      "base_calculo": 1152920.0,
+      "alicuota": 21.0,
+      "importe_iva": 242113.2,
+      "deducciones": 1395033.2
+    }
+  ],
+  "retencion_iva": null,
+  "importe_neto_a_pagar": 91638621.87,
+  "cuit": "30506792165",
+  "cuit_comprador": "30506792165",
+  "denominacion": "CARGILL ANONIMA",
+  "denominacion_comprador": "CARGILL ANONIMA",
+  "reportes": {
+    "destino": "VEDIA",
+    "origen": "VEDIA-BUENOS AIRES",
+    "procedencia_mercaderia": "VEDIA-BUENOS AIRES",
+    "precio_tn": 470000.0,
+    "grano": "23 - SOJA",
+    "flete_tn": 33812.73,
+    "cantidad_kg": 200000.0,
+    "precio_kg": 421.12
+  },
+  "destino": "VEDIA",
+  "origen": "VEDIA-BUENOS AIRES",
+  "procedencia_mercaderia": "VEDIA-BUENOS AIRES",
+  "grano": "23 - SOJA",
+  "_pdf_sig": "69185:1774397242472862600"
+}

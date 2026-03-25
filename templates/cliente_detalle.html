@@ -1,0 +1,336 @@
+{% extends "base.html" %}
+
+{% block title %}{{ client_display_name }} | Pimex Agro{% endblock %}
+{% block body_class %}reportes-page{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{{ url_for('static', path='css/clientes.css') }}?v=20260322-growth-client-guide-1">
+  <link rel="stylesheet" href="{{ url_for('static', path='css/comprobantes.css') }}?v=20260322-mobile-1">
+{% endblock %}
+
+{% block content %}
+<div
+  id="clientContext"
+  data-client-id="{{ client.id }}"
+  data-client-name="{{ client_display_name }}"
+  data-client-cuit="{{ client.cuit }}"
+  data-active-batch-id="{{ active_batch.id if active_batch else '' }}"
+  data-active-period="{{ active_batch.period if active_batch and active_batch.period else '' }}"
+></div>
+
+<section class="client-detail-hero">
+  <div class="client-detail-hero-copy">
+    <p class="clients-kicker">{{ "Espacio activo" if single_workspace_mode else "Cliente activo" }}</p>
+    <h1>{{ client_display_name }}</h1>
+    <p>{{ "Converti tus liquidaciones en archivos listos para importar. Genera CSV compatibles y TXT para Libro IVA Digital, con la informacion organizada en ventas y compras." if single_workspace_mode else "Todo el procesamiento de PDFs de este espacio queda asociado a este cliente y a sus lotes." }}</p>
+  </div>
+  <div class="client-detail-actions">
+    <a class="btn btn-outline" href="{{ '/panel' if single_workspace_mode else '/clientes' }}">{{ "Volver al panel" if single_workspace_mode else "Volver al listado" }}</a>
+  </div>
+</section>
+
+{% if client.observaciones %}
+  <section class="client-notes">
+    <h2>Observaciones</h2>
+    <p>{{ client.observaciones }}</p>
+  </section>
+{% endif %}
+
+<section class="plan-banner" id="planBanner" data-billing-status="{{ billing_status or '' }}">
+  <div class="plan-banner-copy">
+    <div class="plan-banner-head">
+      <p class="plan-banner-kicker">Cuenta</p>
+      <span class="plan-banner-pill" id="planPill">Revisando cuenta</span>
+    </div>
+    <h2 id="planTitle">Cargando plan...</h2>
+    <p id="planText">Estamos revisando tu cuenta para habilitar subidas y exportaciones.</p>
+  </div>
+  <div class="plan-banner-actions">
+    <div class="plan-metric">
+      <span class="plan-metric-label">PDFs disponibles del mes</span>
+      <strong id="planQuota">-</strong>
+    </div>
+    <button class="btn-action btn-gold plan-upgrade-btn" id="btnUpgrade" type="button">Activar plan con Mercado Pago</button>
+  </div>
+</section>
+<p class="billing-help" id="billingHelp">Si el cobro online no esta configurado, te lo vamos a indicar aca.</p>
+
+<section class="rpt-workflow-shell">
+  <section class="rpt-hero">
+    <div>
+      <p class="rpt-section-kicker">Proceso operativo</p>
+      <h2>{{ "Procesa tus PDFs y obtene archivos listos para usar" if single_workspace_mode else "Procesar comprobantes del cliente" }}</h2>
+      <p>{{ "Subi el periodo, analiza el lote y descarga CSV equivalentes a ARCA y TXT listos para Libro IVA Digital." if single_workspace_mode else "Subi los PDFs, analiza el lote y genera las exportaciones desde este mismo detalle." }}</p>
+    </div>
+  </section>
+
+  <section class="rpt-cards">
+    <article class="rpt-card step-card step-upload">
+      <div class="step-head">
+        <span class="step-badge">1</span>
+        <h3>Subir PDFs</h3>
+      </div>
+      <p>{{ "Carga los PDFs del mismo periodo dentro de tu espacio de trabajo para preparar el lote." if single_workspace_mode else "Los archivos se guardan dentro del espacio <strong>" ~ client_display_name ~ "</strong> y siempre dentro de un periodo." }}</p>
+      <label class="period-field">
+        <span>Periodo de trabajo</span>
+        <input id="processingPeriod" type="month" value="{{ active_batch.period if active_batch and active_batch.period else '' }}">
+      </label>
+      <input id="pdfs" type="file" accept="application/pdf" multiple hidden />
+      <div class="card-actions">
+        <button class="btn-action btn-green" id="btnPick" type="button">Elegir PDFs</button>
+        <button class="btn-action btn-soft" id="btnUpload" type="button" disabled>Subir PDFs</button>
+      </div>
+      <div class="card-hint" id="uploadHint"></div>
+    </article>
+
+    <article class="rpt-card step-card step-ocr">
+      <div class="step-head">
+        <span class="step-badge">2</span>
+        <h3>Extraer datos</h3>
+      </div>
+      <p>{{ "El analisis arma la informacion de ventas y gastos para dejar listas las exportaciones." if single_workspace_mode else "El motor actual se mantiene, pero ahora siempre corre dentro del lote del cliente." }}</p>
+      <div class="card-actions">
+        <button class="btn-action btn-gold" id="btnOcr" type="button" disabled>Analizar PDFs</button>
+      </div>
+      <div class="ocr-progress" id="ocrProgressWrap" hidden>
+        <div class="ocr-progress-head">
+          <span id="ocrProgressText">Analizando PDFs... 0%</span>
+          <span class="ocr-progress-note">Puede demorar unos minutos</span>
+        </div>
+        <div class="ocr-progress-bar">
+          <div class="ocr-progress-fill" id="ocrProgressFill"></div>
+        </div>
+      </div>
+      <div class="card-hint" id="ocrHint"></div>
+    </article>
+
+    <article class="rpt-card step-card step-export">
+      <div class="step-head">
+        <span class="step-badge">3</span>
+        <h3>Exportaciones</h3>
+      </div>
+      <p>{{ "Descarga archivos listos para importar en sistemas contables o subir a Libro IVA Digital." if single_workspace_mode else "Las descargas quedan registradas con cliente y lote." }}</p>
+      <div class="card-actions">
+        <button class="btn-action btn-green" id="btnExportUnificado" type="button" disabled>CSV Ventas ARCA</button>
+      </div>
+      <div class="card-actions">
+        <button class="btn-action btn-soft" id="btnExportComprasGastosCsv" type="button" disabled>CSV Compras Gastos ARCA</button>
+      </div>
+      <div class="card-actions">
+        <button class="btn-action btn-gold" id="btnExportIvaSimpleAmbosTxt" type="button" disabled>ZIP TXT ARCA Ventas + Compras</button>
+      </div>
+      <div class="card-hint" id="expHint"></div>
+    </article>
+  </section>
+</section>
+
+{# Bloque deshabilitado por ahora: CSV complementarios por ajuste #}
+
+<section class="rpt-summary-shell">
+  <div class="rpt-summary-head">
+    <div>
+      <p class="rpt-section-kicker">Estado del lote</p>
+      <h2>{{ "Resumen del lote actual" if single_workspace_mode else "Resumen del periodo activo" }}</h2>
+    </div>
+  </div>
+
+  <div class="lote-status">
+    <div class="lote-item">
+      <span class="lote-dot ok"></span>
+      <span>PDFs cargados: <strong id="sumPdfs">0</strong></span>
+    </div>
+    <div class="lote-item">
+      <span class="lote-dot ok"></span>
+      <span>Liquidaciones analizadas: <strong id="sumAnalizadas">0</strong></span>
+    </div>
+    <div class="lote-item">
+      <span class="lote-dot warn"></span>
+      <span id="sumErrores">Sin errores detectados</span>
+    </div>
+    <div class="lote-item">
+      <span class="lote-dot info"></span>
+      <span id="sumExport">Listas para exportar</span>
+    </div>
+  </div>
+
+  <div class="summary-toolbar">
+    <label class="summary-page-size">
+      <span>Ver</span>
+      <select id="summaryPageSize">
+        <option value="10" selected>10</option>
+        <option value="20">20</option>
+        <option value="50">50</option>
+        <option value="100">100</option>
+      </select>
+      <span>liquidaciones</span>
+    </label>
+    <div class="summary-count" id="summaryCount">Mostrando 0 de 0</div>
+  </div>
+
+  <div class="rpt-table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Archivo</th>
+          <th>Tipo</th>
+          <th>Estado</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody id="tbody">
+        <tr>
+          <td colspan="4" style="color:var(--muted);">Todavia no cargaste nada en este lote.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+{% if single_workspace_mode %}
+  <section class="single-workspace-showcase" id="guia-uso">
+    <article class="workspace-story-card">
+      <div class="workspace-story-head">
+        <p class="workspace-story-kicker">Guia rapida</p>
+        <h2>Guia rapida de uso</h2>
+        <p>
+          Segui estos pasos para procesar tus PDFs y obtener tus archivos listos en minutos.
+        </p>
+      </div>
+
+      <div class="workspace-steps">
+        <div class="workspace-step">
+          <span class="workspace-step-number">1</span>
+          <div>
+            <strong>Subi tus PDFs del periodo</strong>
+            <p>Hace clic en “Elegir PDFs” y carga todos los comprobantes del mes.</p>
+            <p>Podes incluir liquidaciones de granos, asi como tambien ajustes de debito y credito.</p>
+            <p>Luego presiona “Subir” para iniciar el proceso.</p>
+          </div>
+        </div>
+        <div class="workspace-step">
+          <span class="workspace-step-number">2</span>
+          <div>
+            <strong>Analiza la informacion</strong>
+            <p>Presiona “Analizar PDFs” para que el sistema procese los datos.</p>
+            <p>Es importante esperar a que el proceso finalice al 100% antes de continuar.</p>
+            <p class="workspace-step-tip">Este proceso puede demorar unos segundos segun la cantidad de PDFs.</p>
+          </div>
+        </div>
+        <div class="workspace-step">
+          <span class="workspace-step-number">3</span>
+          <div>
+            <strong>Descarga y trabaja tus archivos</strong>
+            <p>Una vez finalizado el analisis, se habilitan las opciones de descarga.</p>
+            <p>Podes obtener: CSV de Ventas, CSV de Compras y TXT listo para Libro IVA Digital.</p>
+            <p class="workspace-step-tip">Listo para importar directamente, sin reprocesos.</p>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <article class="workspace-value-card">
+      <div class="workspace-value-head">
+        <p class="workspace-story-kicker">Lo que vende este espacio</p>
+        <h2>Exportaciones listas para usar</h2>
+        <p>El valor esta en que no solo procesa PDFs: te devuelve archivos preparados para el trabajo contable real.</p>
+      </div>
+
+      <div class="workspace-value-grid">
+        <article class="workspace-value-item workspace-value-csv">
+          <span class="workspace-value-tag">CSV</span>
+          <h3>Importacion equivalente a ARCA</h3>
+          <p>Reportes listos para importar en cualquier sistema contable, con estructura equivalente a la exportacion de ARCA.</p>
+        </article>
+
+        <article class="workspace-value-item workspace-value-txt">
+          <span class="workspace-value-tag">TXT</span>
+          <h3>Libro IVA Digital listo</h3>
+          <p>Archivos listos para subir directamente a Libro IVA Digital, sin reprocesos manuales.</p>
+        </article>
+
+        <article class="workspace-value-item workspace-value-flow">
+          <span class="workspace-value-tag">Organizacion</span>
+          <h3>Ventas y compras separadas</h3>
+          <p>La salida queda ordenada por tipo de uso para que el trabajo sea mas prolijo desde la descarga.</p>
+        </article>
+      </div>
+    </article>
+  </section>
+{% else %}
+  <section class="single-workspace-showcase growth-client-showcase" id="guia-uso">
+    <article class="workspace-story-card">
+      <div class="workspace-story-head">
+        <p class="workspace-story-kicker">Guia rapida</p>
+        <h2>Guia rapida de uso</h2>
+        <p>Trabaja cliente por cliente: subi PDFs, analiza el lote y genera exportaciones desde cada espacio.</p>
+      </div>
+
+      <div class="workspace-steps">
+        <div class="workspace-step">
+          <span class="workspace-step-number">1</span>
+          <div>
+            <strong>Subi tus PDFs del periodo</strong>
+            <p>Hace clic en "Elegir PDFs" y carga todos los comprobantes del cliente para ese mes.</p>
+            <p>Podes incluir liquidaciones de granos y tambien ajustes de debito o credito.</p>
+          </div>
+        </div>
+        <div class="workspace-step">
+          <span class="workspace-step-number">2</span>
+          <div>
+            <strong>Analiza la informacion</strong>
+            <p>Presiona "Analizar PDFs" y espera a que el proceso complete el 100% del lote.</p>
+            <p class="workspace-step-tip">Cada cliente mantiene sus periodos y exportaciones organizados por separado.</p>
+          </div>
+        </div>
+        <div class="workspace-step">
+          <span class="workspace-step-number">3</span>
+          <div>
+            <strong>Descarga y continua</strong>
+            <p>Genera CSV y TXT desde este cliente, y usa Reportes como una seccion aparte para control y analisis.</p>
+            <p class="workspace-step-tip">Procesamiento y reportes quedan separados para trabajar con mas claridad.</p>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <article class="workspace-value-card growth-reports-card">
+      <div class="workspace-value-head">
+        <p class="workspace-story-kicker">Reportes</p>
+        <h2>Acceso directo a reportes</h2>
+        <p>Consulta los ultimos reportes generados y entra a la seccion de reportes para trabajar con mas detalle.</p>
+      </div>
+
+      <div class="workspace-value-grid">
+        <article class="workspace-value-item workspace-value-flow">
+          <span class="workspace-value-tag">Seccion aparte</span>
+          <h3>Reportes del cliente</h3>
+          <p>Origen, destino y exportaciones avanzadas se trabajan desde una seccion propia, separada del procesamiento del lote.</p>
+          <a class="btn btn-solid growth-reports-btn" href="/reportes?client_id={{ client.id }}{% if active_batch and active_batch.period %}&period={{ active_batch.period }}{% endif %}">Ir a reportes</a>
+        </article>
+
+        <article class="workspace-value-item workspace-value-txt">
+          <span class="workspace-value-tag">Ultimos consultados</span>
+          <h3>Ultimos reportes generados</h3>
+          {% if client_report_exports %}
+            <div class="growth-reports-list">
+              {% for item in client_report_exports %}
+                <a class="growth-report-link" href="/reportes?client_id={{ client.id }}{% if item.period_key %}&period={{ item.period_key }}{% endif %}">
+                  <strong>{{ item.period_label or "Periodo consultado" }}</strong>
+                  <span>{{ item.consulted_at_label or "Consulta reciente" }}</span>
+                </a>
+              {% endfor %}
+            </div>
+          {% else %}
+            <p>Todavia no hay reportes exportados para este cliente. Cuando generes uno, va a aparecer aca.</p>
+          {% endif %}
+        </article>
+      </div>
+    </article>
+  </section>
+{% endif %}
+
+<script src="{{ url_for('static', path='js/comprobantes_flow.js') }}?v=20260318-plan-banner-1"></script>
+<script src="{{ url_for('static', path='js/client_comprobantes.js') }}?v=20260314-4"></script>
+<script src="{{ url_for('static', path='js/client_exports.js') }}?v=20260314-4"></script>
+<script src="{{ url_for('static', path='js/client_periods.js') }}?v=20260314-4"></script>
+{% endblock %}

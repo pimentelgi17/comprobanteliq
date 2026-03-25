@@ -9,6 +9,9 @@
   "numero_comprobante": "330228781760",
   "neto_105": 103770000.0,
   "iva_105": 10895850.0,
+  "neto_21": null,
+  "iva_21": null,
+  "importe_no_gravado": null,
   "deducciones": 2594250.0,
   "deducciones_total": 2594250.0,
   "retencion_iva": null,
@@ -16,5 +19,20 @@
   "cuit": "30716832054",
   "cuit_comprador": "30716832054",
   "denominacion": "ALLARIA AGRONEGOCIOS S. A.",
-  "denominacion_comprador": "ALLARIA AGRONEGOCIOS S. A."
+  "denominacion_comprador": "ALLARIA AGRONEGOCIOS S. A.",
+  "reportes": {
+    "destino": "TEODELINA",
+    "origen": "TEODELINA-SANTA FE",
+    "procedencia_mercaderia": "TEODELINA-SANTA FE",
+    "precio_tn": 345900.0,
+    "grano": "23 - SOJA",
+    "flete_tn": 0.0,
+    "cantidad_kg": 74328.0,
+    "precio_kg": 2624.0
+  },
+  "destino": "TEODELINA",
+  "origen": "TEODELINA-SANTA FE",
+  "procedencia_mercaderia": "TEODELINA-SANTA FE",
+  "grano": "23 - SOJA",
+  "_pdf_sig": "68105:1772671298902609900"
 }

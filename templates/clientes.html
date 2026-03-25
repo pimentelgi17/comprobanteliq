@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+
+{% block title %}Clientes | Pimex Agro{% endblock %}
+{% block body_class %}reportes-page{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{{ url_for('static', path='css/clientes.css') }}?v=20260322-clientes-orange-1">
+{% endblock %}
+
+{% block content %}
+<section class="clients-hero">
+  <div class="clients-hero-copy">
+    <p class="clients-kicker">Estructura multicliente</p>
+    <h1>Clientes</h1>
+    <p>Gestiona tus clientes, lotes y procesamiento de comprobantes en un solo lugar.</p>
+  </div>
+</section>
+
+<section class="clients-layout">
+  <article class="client-panel">
+    <div class="client-panel-head">
+      <div>
+        <h2>Listado</h2>
+        <p>{{ clients|length }} cliente(s) en tu espacio.</p>
+      </div>
+      <form class="client-search" method="get" action="/clientes">
+        <input type="search" name="q" value="{{ search_query }}" placeholder="Buscar cliente por nombre o CUIT...">
+      </form>
+    </div>
+
+    <div class="client-table-wrap">
+      <table class="client-table">
+        <thead>
+          <tr>
+            <th>Cliente</th>
+            <th>CUIT</th>
+            <th>Ultimo procesamiento</th>
+            <th>Estado</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% if clients %}
+            {% for client in clients %}
+              <tr>
+                <td class="client-name-cell">
+                  <span class="client-table-icon" aria-hidden="true">▣</span>
+                  <strong>{{ client.nombre_razon_social }}</strong>
+                </td>
+                <td>{{ client.cuit or "-" }}</td>
+                <td>{{ client.stats.ultimo_procesamiento[:10] if client.stats.ultimo_procesamiento else "Nunca" }}</td>
+                <td>
+                  <span class="status-pill status-{{ client.stats.estado_label|lower|replace(' ', '-') }}">
+                    <span class="status-pill-icon" aria-hidden="true">✓</span>
+                    {{ "Procesado" if client.stats.estado_label == "Completo" else client.stats.estado_label }}
+                  </span>
+                </td>
+                <td>
+                  <div class="client-row-actions">
+                    <a class="btn btn-solid client-row-primary" href="/clientes/{{ client.id }}">Abrir</a>
+                    <a class="btn btn-outline client-row-secondary" href="/clientes/{{ client.id }}">Procesar PDFs</a>
+                <a class="btn btn-outline client-row-secondary" href="/reportes?client_id={{ client.id }}">Ver reportes</a>
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          {% else %}
+            <tr>
+              <td colspan="5" class="table-empty">
+                <strong>Aun no tenes clientes creados</strong>
+                <span>Crea tu primer cliente para comenzar a procesar liquidaciones.</span>
+              </td>
+            </tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </article>
+
+  <aside class="client-form-card">
+    <h2>Crear nuevo cliente</h2>
+    <p>Configura el cliente y empeza a procesar sus liquidaciones en minutos, con todo organizado en un solo lugar. Hasta 15 clientes incluidos en este plan.</p>
+
+    <form method="post" action="/clientes" class="client-form">
+      <label>
+        <span>Nombre o razon social</span>
+        <input type="text" name="nombre_razon_social" required>
+      </label>
+
+      <label>
+        <span>CUIT</span>
+        <input type="text" name="cuit" placeholder="30-12345678-9" required>
+      </label>
+
+      <label>
+        <span>Notas internas (opcional)</span>
+        <textarea name="observaciones" rows="5" placeholder="Notas internas del estudio"></textarea>
+      </label>
+
+      <button class="btn btn-solid client-submit" type="submit">Crear cliente</button>
+    </form>
+  </aside>
+</section>
+{% endblock %}

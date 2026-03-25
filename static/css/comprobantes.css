@@ -1,7 +1,115 @@
 /* static/css/comprobantes.css */
 
+.plan-banner {
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+  align-items: flex-start;
+  padding: 18px 20px;
+  border-radius: 22px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  background: linear-gradient(135deg, rgba(240, 245, 235, 0.96) 0%, rgba(252, 244, 225, 0.96) 100%);
+  box-shadow: var(--shadow);
+}
+
+.plan-banner-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.plan-banner-copy h2 {
+  margin: 8px 0 4px;
+  font-size: 22px;
+  line-height: 1.1;
+  color: #16324f;
+}
+
+.plan-banner-copy p {
+  margin: 0;
+  max-width: 720px;
+  color: #516274;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.plan-banner-kicker {
+  color: #5f6d61;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.plan-banner-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: rgba(47, 125, 96, 0.12);
+  color: #2f7d60;
+  border: 1px solid rgba(47, 125, 96, 0.18);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.plan-banner-actions {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+
+.plan-metric {
+  min-width: 220px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.76);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.plan-metric-label {
+  display: block;
+  color: #66727d;
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.plan-metric strong {
+  display: block;
+  margin-top: 6px;
+  font-size: 24px;
+  color: #16324f;
+}
+
+.plan-upgrade-btn {
+  min-width: 260px;
+}
+
+.billing-help {
+  margin: 10px 2px 0;
+  color: #6b5d45;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.rpt-workflow-shell{
+  margin-top: 18px;
+  padding: 20px 20px 22px;
+  border-radius: 28px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  background:
+    linear-gradient(180deg, rgba(255,255,255,0.58), rgba(255,255,255,0.72)),
+    rgba(248,250,247,0.62);
+  box-shadow: var(--shadow);
+}
+
 .rpt-hero {
-  padding: 18px 0 6px;
+  padding: 4px 0 6px;
 }
 
 .rpt-hero h1 {
@@ -16,6 +124,38 @@
   color: var(--muted);
   font-weight: 600;
   max-width: 760px;
+}
+
+.rpt-section-kicker{
+  margin: 0 0 10px;
+  color: #7a6842;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.rpt-summary-shell{
+  margin-top: 22px;
+  padding: 20px 20px 22px;
+  border-radius: 28px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  background:
+    linear-gradient(180deg, rgba(255,255,255,0.5), rgba(255,255,255,0.72)),
+    rgba(244,248,245,0.68);
+  box-shadow: var(--shadow);
+}
+
+.rpt-summary-head{
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.rpt-summary-head h2{
+  margin: 0;
 }
 
 
@@ -120,9 +260,9 @@
 }
 
 .btn-soft {
-  color: #1f2a36;
-  border-color: rgba(0, 0, 0, 0.14);
-  background: linear-gradient(180deg, #edf2ec 0%, #e3e9e2 100%);
+  color: #173b2d;
+  border-color: rgba(47, 125, 96, 0.24);
+  background: linear-gradient(180deg, #dbece3 0%, #c7ddd0 100%);
 }
 
 .btn-gold {
@@ -324,6 +464,20 @@ tbody tr:hover {
 }
 
 @media (max-width: 1080px) {
+  .plan-banner {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .plan-banner-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .plan-upgrade-btn {
+    min-width: 0;
+  }
+
   .rpt-cards {
     grid-template-columns: 1fr;
   }
@@ -334,5 +488,71 @@ tbody tr:hover {
 
   .lote-status {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 760px) {
+  .plan-banner,
+  .rpt-workflow-shell,
+  .rpt-summary-shell{
+    padding: 16px 14px 18px;
+    border-radius: 20px;
+  }
+
+  .plan-banner-head{
+    flex-wrap: wrap;
+  }
+
+  .plan-banner-copy h2{
+    font-size: 20px;
+  }
+
+  .plan-metric{
+    min-width: 0;
+    width: 100%;
+  }
+
+  .plan-upgrade-btn{
+    width: 100%;
+    min-width: 0;
+  }
+
+  .rpt-hero h2,
+  .rpt-summary-head h2{
+    font-size: 28px;
+    line-height: 1.05;
+  }
+
+  .step-head h3{
+    font-size: 18px;
+  }
+
+  .step-card p{
+    font-size: 15px;
+  }
+
+  .btn-action{
+    min-height: 44px;
+    font-size: 16px;
+  }
+
+  .lote-item{
+    font-size: 16px;
+  }
+
+  .lote-item strong{
+    font-size: 20px;
+  }
+
+  .summary-toolbar{
+    display: grid;
+    gap: 10px;
+    justify-items: start;
+  }
+
+  th,
+  td{
+    padding: 10px 8px;
+    font-size: 13px;
   }
 }

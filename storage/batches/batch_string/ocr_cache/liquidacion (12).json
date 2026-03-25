@@ -9,6 +9,9 @@
   "numero_comprobante": "330228702381",
   "neto_105": 45106009.2,
   "iva_105": 4736130.97,
+  "neto_21": null,
+  "iva_21": null,
+  "importe_no_gravado": null,
   "deducciones": 1619869.57,
   "deducciones_total": 1619869.57,
   "retencion_iva": null,
@@ -16,5 +19,20 @@
   "cuit": "30613985995",
   "cuit_comprador": "30613985995",
   "denominacion": "LARTIRIGOYEN Y CIA S A",
-  "denominacion_comprador": "LARTIRIGOYEN Y CIA S A"
+  "denominacion_comprador": "LARTIRIGOYEN Y CIA S A",
+  "reportes": {
+    "destino": "GONZALEZ MORENO",
+    "origen": "AMERICA-BUENOS AIRES",
+    "procedencia_mercaderia": "AMERICA-BUENOS AIRES",
+    "precio_tn": 246960.0,
+    "grano": "19 - MAIZ",
+    "flete_tn": 0.0,
+    "cantidad_kg": 182645.0,
+    "precio_kg": 246.96
+  },
+  "destino": "GONZALEZ MORENO",
+  "origen": "AMERICA-BUENOS AIRES",
+  "procedencia_mercaderia": "AMERICA-BUENOS AIRES",
+  "grano": "19 - MAIZ",
+  "_pdf_sig": "68672:1772626440226705800"
 }

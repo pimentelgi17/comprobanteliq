@@ -1,107 +1,79 @@
 {% extends "base.html" %}
-{% block title %}Bienvenido | Pimex Agro{% endblock %}
-{% block body_class %}landing-page{% endblock %}
+{% block title %}Pimex Agro{% endblock %}
+{% block body_class %}landing-page landing-page-v2{% endblock %}
 
 {% block nav_links %}{% endblock %}
 
 {% block extra_css %}
-  <link rel="stylesheet" href="{{ url_for('static', path='css/landing.css') }}?v=20260301-3">
+  <link rel="stylesheet" href="{{ url_for('static', path='css/landing.css') }}?v=20260325-2">
 {% endblock %}
 
 {% block header_actions %}
-  <div class="lang">
-    <span class="lang-flag" aria-hidden="true">🇦🇷</span>
-    <select class="lang-select" aria-label="Idioma">
-      <option selected>ES</option>
-      <option>PT</option>
-      <option>EN</option>
-    </select>
+  <div class="landing-top-actions">
+    <div class="landing-lang">
+      <span class="landing-lang-country">AR</span>
+      <span class="landing-lang-current">ES</span>
+    </div>
+    <a class="landing-login-btn" href="/ingresar" data-action="login">Iniciar sesion</a>
   </div>
-
-  <a class="btn btn-outline" href="#" data-action="login">Iniciar Sesión</a>
-  <a class="btn btn-solid" href="#" data-action="demo">Demo</a>
 {% endblock %}
 
 {% block content %}
-<section class="landing-hero">
-  <div class="hero-badges">
-    <span class="badge">SaaS Contable Agro</span>
+<section class="landing-showcase">
+  <div class="landing-showcase-inner">
+    <div class="landing-time-saver">
+      <div class="landing-time-saver-copyblock">
+        <p class="landing-time-saver-eyebrow">MENOS TAREAS MANUALES. MAS TIEMPO FACTURABLE.</p>
+        <h2>Cuantas horas estas perdiendo por mes procesando liquidaciones a mano?</h2>
+        <p class="landing-time-saver-copy">
+          En un estudio con varios clientes, esa tarea puede consumir entre 15 y 20 horas por mes.
+          Con <strong>Pimex Agro</strong>, ese trabajo se reduce a minutos: menos carga manual,
+          menos errores y mas tiempo para tareas que realmente generan valor.
+        </p>
+        <p class="landing-time-saver-note">No es un gasto. Es tiempo recuperado todos los meses.</p>
+      </div>
+
+      <div class="landing-time-saver-stat" aria-label="Ahorro de tiempo mensual">
+        <span class="landing-time-saver-stat-value">15-20 h</span>
+        <span class="landing-time-saver-stat-label">al mes en carga manual</span>
+      </div>
+    </div>
+
+    <div class="landing-hero-copy">
+      <h1>Lectura inteligente de liquidaciones de granos</h1>
+      <p>
+        Analiza PDFs con IA, obtene datos ordenados y <strong>exporta CSV y TXT</strong>
+        listos para Libro IVA Digital e IVA Simple.
+      </p>
+    </div>
+
+    <div class="landing-benefits-grid">
+      <article class="landing-benefits-card">
+        <ul class="landing-benefits-list">
+          <li>Lectura inteligente de PDFs con IA</li>
+          <li>7 dias de prueba gratis</li>
+          <li>Gestion multi-cliente</li>
+          <li>Historial por periodo</li>
+        </ul>
+      </article>
+
+      <article class="landing-benefits-card landing-benefits-card-right">
+        <ul class="landing-benefits-list">
+          <li>CSV y TXT listos para Libro IVA Digital e IVA Simple</li>
+          <li>Hasta 10 liquidaciones incluidas</li>
+          <li>Ventas netas y totales</li>
+          <li>Reportes de origen y destino</li>
+        </ul>
+      </article>
+    </div>
+
+    <div class="landing-bottom-cta">
+      <p class="landing-bottom-title">Es tu primera vez en <strong>Pimex Agro</strong>?</p>
+      <p class="landing-bottom-copy">Crea tu cuenta y proba gratis por 7 dias - hasta 10 liquidaciones.</p>
+      <a class="landing-create-btn" href="/registro" data-action="signup">Crear mi cuenta</a>
+    </div>
   </div>
-
-  <h1 class="landing-title">
-    Bienvenido a <span class="accent">Pimex Agro</span>
-  </h1>
-
-  <p class="landing-subtitle">
-    Plataforma de <strong>Gestión</strong> para <strong>Contadores</strong> y <strong>Productores</strong>
-    <span class="dot" aria-hidden="true">•</span>
-    <strong>Agropecuarios</strong>
-  </p>
 </section>
 
-<section class="role-grid" aria-label="Perfiles">
-  <article class="role-card role-card--accountant">
-    <header class="role-head">
-      <span class="role-icon role-icon--green" aria-hidden="true">🧾</span>
-      <h2>Contadores</h2>
-    </header>
-
-    <p class="role-lead">Gestioná múltiples clientes y operaciones</p>
-
-    <ul class="role-list">
-      <li>Liquidaciones de Granos y Hacienda</li>
-      <li>Libros IVA Digital <span class="muted">(CSV + TXT para ARCA)</span></li>
-      <li>Conciliaciones y Reportes Fiscales</li>
-      <li>Gestión de Clientes y Documentación</li>
-    </ul>
-
-    <a class="role-cta role-cta--green" href="#" data-action="enter-accountant">
-      Ingresar como Contador <span aria-hidden="true">→</span>
-    </a>
-
-    <p class="role-foot">
-      <span class="mini-check" aria-hidden="true">✓</span>
-      Acceso multi-cliente y permisos personalizados
-    </p>
-  </article>
-
-  <article class="role-card role-card--producer">
-    <header class="role-head">
-      <span class="role-icon role-icon--wheat" aria-hidden="true">🌾</span>
-      <h2>Productor</h2>
-    </header>
-
-    <p class="role-lead">Controlá tus ventas y resultados</p>
-
-    <ul class="role-list role-list--wheat">
-      <li>Liquidaciones y Precios por Grano</li>
-      <li>Costos, Fletes y Deducciones</li>
-      <li>Reportes de Ventas y Rentabilidad</li>
-      <li>Descarga de Comprobantes</li>
-    </ul>
-
-    <a class="role-cta role-cta--wheat" href="#" data-action="enter-producer">
-      Ingresar como Productor <span aria-hidden="true">→</span>
-    </a>
-
-    <p class="role-foot">
-      <span class="mini-check mini-check--wheat" aria-hidden="true">✓</span>
-      Vista simple y reportes claros
-    </p>
-  </article>
-</section>
-
-<section class="landing-bottom" aria-label="Crear cuenta">
-  <p class="new-title">¿SOS NUEVO?</p>
-
-  <div class="new-row">
-    <a class="new-cta" href="#" data-action="signup">Crear mi cuenta</a>
-  </div>
-
-  <p class="new-foot">
-    Probá gratis <strong>7 días</strong>
-  </p>
-</section>
-
-<script src="{{ url_for('static', path='js/landing.js') }}?v=20260228"></script>
+<script src="{{ url_for('static', path='js/landing.js') }}?v=20260316-1"></script>
 {% endblock %}

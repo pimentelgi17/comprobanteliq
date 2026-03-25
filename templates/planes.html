@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+
+{% block title %}Planes | Pimex Agro{% endblock %}
+{% block body_class %}app-bg pricing-page{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{{ url_for('static', path='css/planes.css') }}?v=20260317-3">
+{% endblock %}
+
+{% block content %}
+<section class="pricing-shell">
+  <header class="pricing-hero">
+    <div class="pricing-copy">
+      <p class="pricing-kicker">Planes</p>
+      <h1>Elegi el plan ideal para tu forma de trabajo</h1>
+    </div>
+
+    <div class="pricing-subcopy">
+      <p>
+        Compara capacidad, funcionalidades y soporte para trabajar con liquidaciones de granos
+        de forma profesional.
+      </p>
+    </div>
+
+    {% if is_authenticated and current_user %}
+      <aside class="pricing-status-card">
+        <span class="pricing-status-label">Estado actual</span>
+        <strong>{{ pricing.current_plan_label }}</strong>
+        <p>Tu cuenta puede crecer desde un espacio simple de trabajo hasta una operacion multi-cliente completa.</p>
+      </aside>
+    {% endif %}
+  </header>
+
+  <section class="pricing-grid" aria-label="Comparativa de planes">
+    {% for plan in pricing.plans %}
+      <article class="plan-card {{ 'plan-card-featured' if plan.key == 'estudio' else '' }}" id="plan-{{ plan.key }}">
+        {% if plan.badge %}
+          <div class="plan-badge">{{ plan.badge }}</div>
+        {% endif %}
+
+        <div class="plan-head">
+          <h2>{{ plan.name }}</h2>
+          <div class="plan-price {{ 'plan-price-custom' if not plan.period else '' }}">
+            <span class="plan-amount">{{ plan.price }}</span>
+            {% if plan.period %}
+              <span class="plan-period">{{ plan.period }}</span>
+            {% endif %}
+          </div>
+          <p class="plan-description">{{ plan.description }}</p>
+        </div>
+
+        <ul class="plan-features">
+          {% for feature in plan.features %}
+            <li>{{ feature }}</li>
+          {% endfor %}
+        </ul>
+
+        <div class="plan-actions">
+          {% if plan.key in ["basico", "estudio"] and is_authenticated %}
+            {% set is_current_plan = pricing.current_plan_key == plan.key %}
+            <button
+              class="plan-button {{ 'plan-button-muted' if is_current_plan else 'plan-button-solid' }}"
+              type="button"
+              data-plan-key="{{ plan.key }}"
+              data-checkout-enabled="{{ 'true' if pricing.checkout_enabled else 'false' }}"
+              data-checkout-message="{{ pricing.checkout_message }}"
+              {% if is_current_plan %}disabled aria-disabled="true"{% endif %}
+            >
+              {{ "Plan actual" if is_current_plan else plan.cta_label }}
+            </button>
+          {% elif plan.key == "empresas" %}
+            <a class="plan-button plan-button-outline" href="/ingresar">{{ plan.cta_label }}</a>
+          {% else %}
+            <a class="plan-button {{ 'plan-button-solid' if plan.cta_style == 'solid' else 'plan-button-outline' }}" href="{{ '/registro' if not is_authenticated else '/panel' }}">
+              {{ plan.cta_label }}
+            </a>
+          {% endif %}
+        </div>
+      </article>
+    {% endfor %}
+  </section>
+
+  <section class="pricing-packs">
+    <div class="pricing-packs-head">
+      <h2>Packs adicionales de procesamiento</h2>
+      <p>{{ pricing.disclaimer }}</p>
+    </div>
+
+    <div class="pricing-packs-grid">
+      {% for pack in pricing.packs %}
+        <article class="pack-card">
+          <strong>{{ pack.label }}</strong>
+          <span>{{ pack.price }}</span>
+          <div class="pack-actions">
+            {% if is_authenticated %}
+              <button
+                class="plan-button plan-button-solid pack-button"
+                type="button"
+                data-pack-key="{{ pack.key }}"
+                data-checkout-enabled="{{ 'true' if pricing.checkout_enabled else 'false' }}"
+                data-checkout-message="{{ pricing.checkout_message }}"
+              >
+                {{ pack.cta_label }}
+              </button>
+            {% else %}
+              <a class="plan-button plan-button-solid pack-button" href="/registro">{{ pack.cta_label }}</a>
+            {% endif %}
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  </section>
+</section>
+
+{% if is_authenticated %}
+  <script>
+    (function () {
+      const buttons = Array.from(document.querySelectorAll("[data-plan-key], [data-pack-key]"));
+      if (!buttons.length) return;
+      buttons.forEach(function (btn) {
+        btn.addEventListener("click", async function () {
+          if (btn.disabled) return;
+          const enabled = (btn.dataset.checkoutEnabled || "").toLowerCase() === "true";
+          if (!enabled) {
+            window.alert(btn.dataset.checkoutMessage || "Mercado Pago todavia no esta configurado.");
+            return;
+          }
+          const planKey = (btn.dataset.planKey || "").trim();
+          const packKey = (btn.dataset.packKey || "").trim();
+          if (!planKey && !packKey) return;
+          btn.disabled = true;
+          const original = btn.textContent;
+          btn.textContent = "Redirigiendo...";
+          try {
+            const res = await fetch("/api/billing/create-preference", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(planKey ? { plan_key: planKey } : { pack_key: packKey }),
+            });
+            const data = await res.json();
+            if (!res.ok) {
+              throw new Error(data.detail || data.message || "No pudimos iniciar el pago.");
+            }
+            if (data.init_point) {
+              window.location.href = data.init_point;
+              return;
+            }
+            if (data.message) {
+              window.alert(data.message);
+              btn.disabled = false;
+              btn.textContent = original;
+              return;
+            }
+            throw new Error("Mercado Pago no devolvio una URL valida.");
+          } catch (error) {
+            window.alert(error.message || "No pudimos iniciar el pago.");
+            btn.disabled = false;
+            btn.textContent = original;
+          }
+        });
+      });
+    })();
+  </script>
+{% endif %}
+{% endblock %}

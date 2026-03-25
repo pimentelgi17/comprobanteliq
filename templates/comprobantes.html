@@ -1,18 +1,33 @@
-{# templates/comprobantes.html #}
 {% extends "base.html" %}
 
 {% block title %}Comprobantes de granos | Pimex Agro{% endblock %}
 {% block body_class %}reportes-page{% endblock %}
 
 {% block extra_css %}
-  <link rel="stylesheet" href="{{ url_for('static', path='css/comprobantes.css') }}?v=20260306-3">
+  <link rel="stylesheet" href="{{ url_for('static', path='css/comprobantes.css') }}?v=20260311-demo">
 {% endblock %}
 
 {% block content %}
+<section class="plan-banner" id="planBanner" data-billing-status="{{ billing_status or '' }}">
+  <div class="plan-banner-copy">
+    <p class="plan-banner-kicker">Tu acceso</p>
+    <h2 id="planTitle">Cargando estado de demo...</h2>
+    <p id="planText">Estamos revisando tu cuenta. Los reportes avanzados se habilitan con la suscripcion paga.</p>
+  </div>
+  <div class="plan-banner-actions">
+    <div class="plan-metric">
+      <span class="plan-metric-label">Liquidaciones disponibles</span>
+      <strong id="planQuota">-</strong>
+    </div>
+    <button class="btn-action btn-gold plan-upgrade-btn" id="btnUpgrade" type="button">Activar plan con Mercado Pago</button>
+  </div>
+</section>
+<p class="billing-help" id="billingHelp">Si el cobro online no esta configurado, te lo vamos a indicar aca.</p>
+
 <section class="rpt-hero">
   <div>
     <h1>Comprobantes de granos</h1>
-    <p>Transforma tus liquidaciones en informacion lista para trabajar.<br>Subi los PDFs y Pimex analiza los datos por vos en segundos.</p>
+    <p>Transforma tus liquidaciones en informacion lista para trabajar. Subi los PDFs y Pimex analiza los datos por vos en segundos.</p>
   </div>
 </section>
 
@@ -63,10 +78,13 @@
     <p>Descarga los CSV listos para trabajar o importar en tu sistema.</p>
 
     <div class="card-actions">
-      <button class="btn-action btn-green" id="btnExportUnificado" type="button" disabled>Descargar CSV Total</button>
+      <button class="btn-action btn-green" id="btnExportUnificado" type="button" disabled>CSV Ventas ARCA</button>
     </div>
     <div class="card-actions">
-      <button class="btn-action btn-gold" id="btnExportIvaSimpleTxt" type="button" disabled>Descargar TXT IVA Simple</button>
+      <button class="btn-action btn-soft" id="btnExportComprasGastosCsv" type="button" disabled>CSV Compras Gastos ARCA</button>
+    </div>
+    <div class="card-actions">
+      <button class="btn-action btn-gold" id="btnExportIvaSimpleAmbosTxt" type="button" disabled>ZIP TXT ARCA Ventas + Compras</button>
     </div>
     <div class="card-hint" id="expHint"></div>
   </article>
@@ -134,5 +152,5 @@
   </div>
 </section>
 
-<script src="{{ url_for('static', path='js/comprobantes_flow.js') }}?v=20260307-iva1"></script>
+<script src="{{ url_for('static', path='js/comprobantes_flow.js') }}?v=20260318-compras-gastos-5"></script>
 {% endblock %}

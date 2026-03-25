@@ -3,99 +3,258 @@
 {% block body_class %}reportes-page{% endblock %}
 
 {% block extra_css %}
-  <link rel="stylesheet" href="{{ url_for('static', path='css/comprobantes.css') }}?v=20260306-3">
-  <link rel="stylesheet" href="{{ url_for('static', path='css/reportes.css') }}?v=20260311-1">
+  <link rel="stylesheet" href="{{ url_for('static', path='css/reportes.css') }}?v=20260324-reportes-pro-10">
 {% endblock %}
 
 {% block content %}
-<section class="rpt-hero">
-  <div>
+<section class="reports-shell" data-report-filters='{{ (report_filters or {}) | tojson }}' data-report-selected='{{ (report_selected or {}) | tojson }}' data-report-initial='{{ (report_initial or {}) | tojson }}'>
+  <section class="reports-hero">
+    <span class="reports-kicker">ANALISIS AVANZADO</span>
     <h1>Reportes</h1>
-    <p>Consulta la informacion procesada y descarga controles listos para trabajar.</p>
-  </div>
+    <p>Visualiza y analiza la informacion procesada de tus clientes en tiempo real.</p>
+  </section>
+
+  <section class="reports-filters-card">
+    <div class="reports-section-head compact">
+      <div>
+        <span class="reports-kicker warm">FILTROS</span>
+        <h2>Elegi cliente, periodo y vista</h2>
+      </div>
+      <button class="reports-btn reports-btn-primary" id="btnApplyFilters" type="button">Aplicar filtros</button>
+    </div>
+    <div class="reports-filters-grid">
+      <label class="reports-field">
+        <span>Cliente</span>
+        <select id="reportClientSelect"></select>
+      </label>
+      <label class="reports-field">
+        <span>Periodo</span>
+        <select id="reportPeriodSelect"></select>
+      </label>
+      <label class="reports-field">
+        <span>Tipo</span>
+        <select id="reportTypeSelect">
+          <option value="ambos">Ventas y compras</option>
+          <option value="ventas">Solo ventas</option>
+          <option value="compras">Solo compras</option>
+        </select>
+      </label>
+    </div>
+  </section>
+
+  <section class="reports-summary-shell">
+    <div class="reports-summary-shell-head">
+      <span class="reports-kicker">RESUMEN VENTAS Y COMPRAS</span>
+      <p>Ventas y compras del periodo separadas con su componente impositivo.</p>
+    </div>
+    <div class="reports-summary-groups">
+      <article class="reports-group-card mint" id="ventasSummaryCard">
+        <div class="reports-group-head">
+          <span class="reports-kicker">VENTAS</span>
+          <strong id="sumComprobantes">0 comprobantes</strong>
+        </div>
+        <div class="reports-group-metrics two-cols">
+          <div class="reports-group-metric">
+            <span>Ventas netas</span>
+            <strong id="sumVentasNetas">$0</strong>
+          </div>
+          <div class="reports-group-metric">
+            <span>IVA debito fiscal</span>
+            <strong id="sumVentasIva">$0</strong>
+          </div>
+        </div>
+      </article>
+
+      <article class="reports-group-card peach" id="comprasSummaryCard">
+        <div class="reports-group-head">
+          <span class="reports-kicker warm">COMPRAS</span>
+          <strong>Analisis impositivo</strong>
+        </div>
+        <div class="reports-group-metrics three-cols">
+          <div class="reports-group-metric">
+            <span>Compras netas</span>
+            <strong id="sumComprasNetas">$0</strong>
+          </div>
+          <div class="reports-group-metric">
+            <span>IVA credito fiscal</span>
+            <strong id="sumComprasIva">$0</strong>
+          </div>
+          <div class="reports-group-metric">
+            <span>Otros tributos</span>
+            <strong id="sumComprasOtros">$0</strong>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <nav class="reports-tabs" aria-label="Secciones de reportes">
+    <a href="#reportes-ventas">Ventas</a>
+    <a href="#reportes-compras">Compras</a>
+    <a href="#reportes-jurisdiccion">Origen / Destino</a>
+  </nav>
+
+  <section class="reports-block" id="reportes-comprobantes">
+    <div class="reports-section-head">
+      <div>
+        <span class="reports-kicker">COMPROBANTES</span>
+        <h2>Comprobantes guardados</h2>
+        <p>Consulta el historico procesado del cliente y filtra sin volver a subir PDFs.</p>
+      </div>
+      <div class="reports-docs-count" id="docsCount">Cargando...</div>
+    </div>
+
+    <form class="reports-docs-filters" id="reportDocsFilters">
+      <label class="reports-field">
+        <span>Periodo</span>
+        <select id="filterPeriod" name="period">
+          <option value="">Todos</option>
+        </select>
+      </label>
+
+      <label class="reports-field">
+        <span>Comprador</span>
+        <input type="text" id="filterBuyer" name="buyer" placeholder="Nombre del comprador">
+      </label>
+
+      <label class="reports-field">
+        <span>Nro. comprobante</span>
+        <input type="text" id="filterComprobante" name="comprobante_number" placeholder="Ej. 330228851491">
+      </label>
+
+      <div class="reports-docs-actions">
+        <button class="reports-btn reports-btn-ghost" type="submit">Filtrar</button>
+        <button class="reports-btn reports-btn-warm" type="button" id="btnExportFilteredExcel">Excel</button>
+        <button class="reports-btn reports-btn-primary" type="button" id="btnClearClientFilters">Limpiar</button>
+      </div>
+    </form>
+
+    <div class="reports-feedback" id="clientDocsFeedback">Todavia no cargamos comprobantes de este cliente.</div>
+
+    <div class="reports-toolbar">
+      <label class="reports-toolbar-size">
+        <span>Ver</span>
+        <select id="clientDocsPageSize">
+          <option value="10" selected>10</option>
+          <option value="20">20</option>
+          <option value="50">50</option>
+          <option value="100">100</option>
+        </select>
+        <span>liquidaciones</span>
+      </label>
+      <div class="reports-toolbar-meta" id="clientDocsCountLabel">Mostrando 0 de 0</div>
+    </div>
+
+    <div class="reports-table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>Comprobante</th>
+            <th>Comprador</th>
+            <th>CUIT</th>
+            <th>Tipo</th>
+            <th>Archivo</th>
+          </tr>
+        </thead>
+        <tbody id="clientDocsTableBody">
+          <tr><td colspan="6">Cargando historico del cliente...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="reports-block" id="reportes-ventas">
+    <div class="reports-section-head">
+      <div>
+        <span class="reports-kicker">VENTAS</span>
+        <h2>Ventas del periodo</h2>
+        <p>Comprobantes de ventas listos para revisar y exportar.</p>
+      </div>
+      <div class="reports-actions">
+        <button class="reports-btn reports-btn-primary" id="btnExportVentasCsv" type="button">CSV</button>
+        <button class="reports-btn reports-btn-ghost" id="btnExportVentasTxt" type="button">TXT</button>
+        <button class="reports-btn reports-btn-warm" id="btnExportVentasExcel" type="button">Excel</button>
+      </div>
+    </div>
+    <div class="reports-table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>Cliente / Comprador</th>
+            <th>Tipo comprobante</th>
+            <th>Neto</th>
+            <th>IVA</th>
+            <th>Total</th>
+          </tr>
+        </thead>
+        <tbody id="ventasTableBody">
+          <tr><td colspan="6">Sin datos cargados.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="reports-block" id="reportes-compras">
+    <div class="reports-section-head">
+      <div>
+        <span class="reports-kicker">COMPRAS</span>
+        <h2>Compras del periodo</h2>
+        <p>Gastos detectados desde deducciones con criterio impositivo.</p>
+      </div>
+      <div class="reports-actions">
+        <button class="reports-btn reports-btn-primary" id="btnExportComprasCsv" type="button">CSV</button>
+        <button class="reports-btn reports-btn-ghost" id="btnExportComprasTxt" type="button">TXT</button>
+        <button class="reports-btn reports-btn-warm" id="btnExportComprasExcel" type="button">Excel</button>
+      </div>
+    </div>
+    <div class="reports-table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>Proveedor</th>
+            <th>Tipo comprobante</th>
+            <th>Neto</th>
+            <th>IVA</th>
+            <th>Total</th>
+          </tr>
+        </thead>
+        <tbody id="comprasTableBody">
+          <tr><td colspan="6">Sin datos cargados.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="reports-block" id="reportes-jurisdiccion">
+    <div class="reports-section-head">
+      <div>
+        <span class="reports-kicker">ORIGEN / DESTINO</span>
+        <h2>Reporte por jurisdiccion</h2>
+        <p>Tu diferencial para controlar movimientos, rutas y participacion por origen y destino.</p>
+      </div>
+      <button class="reports-btn reports-btn-ghost" id="btnExportJurisdiccion" type="button">Exportar Excel</button>
+    </div>
+    <div class="reports-table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Origen</th>
+            <th>Destino</th>
+            <th>Monto</th>
+            <th>% participacion</th>
+          </tr>
+        </thead>
+        <tbody id="jurisdiccionTableBody">
+          <tr><td colspan="4">Sin datos cargados.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
 </section>
 
-<section class="rpt-cards report-cards">
-  <article class="rpt-card report-card report-card-summary">
-    <div class="step-head">
-      <span class="step-badge">1</span>
-      <h3>Resumen del lote</h3>
-    </div>
-    <p>Visualiza cuantos comprobantes tienen origen y destino detectados.</p>
-  </article>
-
-  <article class="rpt-card report-card report-card-route">
-    <div class="step-head">
-      <span class="step-badge">2</span>
-      <h3>Origen / Destino</h3>
-    </div>
-    <p>Controla desde donde sale y hacia donde va cada liquidacion.</p>
-  </article>
-
-  <article class="rpt-card report-card report-card-export">
-    <div class="step-head">
-      <span class="step-badge">3</span>
-      <h3>Exportaciones</h3>
-    </div>
-    <p>Descarga este reporte en CSV o Excel sin volver a procesar PDFs.</p>
-  </article>
-</section>
-
-<section class="report-panel">
-  <div class="report-panel-head">
-    <div>
-      <h2>Reporte de origen y destino</h2>
-      <p id="reportBatchMeta">Buscando la ultima lectura procesada...</p>
-    </div>
-    <div class="card-actions report-downloads">
-      <button class="btn-action btn-soft" id="btnRefreshReport" type="button">Actualizar</button>
-      <button class="btn-action btn-green" id="btnExportCsv" type="button" disabled>Descargar CSV</button>
-      <button class="btn-action btn-gold" id="btnExportExcel" type="button" disabled>Descargar Excel</button>
-    </div>
-  </div>
-
-  <div class="lote-status report-status">
-    <div class="lote-item">
-      <span class="lote-dot ok"></span>
-      <span>Comprobantes: <strong id="sumComprobantes">0</strong></span>
-    </div>
-    <div class="lote-item">
-      <span class="lote-dot ok"></span>
-      <span>Con origen: <strong id="sumOrigen">0</strong></span>
-    </div>
-    <div class="lote-item">
-      <span class="lote-dot info"></span>
-      <span>Con destino: <strong id="sumDestino">0</strong></span>
-    </div>
-    <div class="lote-item">
-      <span class="lote-dot warn"></span>
-      <span>Rutas completas: <strong id="sumRutas">0</strong></span>
-    </div>
-  </div>
-
-  <div class="report-feedback" id="reportFeedback">Todavia no cargamos datos del reporte.</div>
-
-  <div class="rpt-table-wrap">
-    <table>
-      <thead>
-        <tr>
-          <th>Fecha</th>
-          <th>Comprobante</th>
-          <th>Comprador</th>
-          <th>Grano</th>
-          <th>Origen</th>
-          <th>Destino</th>
-          <th>Archivo</th>
-        </tr>
-      </thead>
-      <tbody id="reportTableBody">
-        <tr>
-          <td colspan="7" style="color:var(--muted);">Buscando informacion del ultimo lote analizado.</td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
-</section>
-
-<script src="{{ url_for('static', path='js/reportes.js') }}?v=20260311-1"></script>
+<script src="{{ url_for('static', path='js/reportes.js') }}?v=20260324-reportes-pro-10"></script>
 {% endblock %}

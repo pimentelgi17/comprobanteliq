@@ -14,6 +14,11 @@ TEMPLATE_HINTS = [
     STORAGE / "uploads" / "arca.csv",
     STORAGE / "arca_template.csv",
 ]
+COMPRAS_TEMPLATE_HINTS = [
+    STORAGE / "uploads" / "plantilla_arca_compras.csv",
+    STORAGE / "uploads" / "arca_compras.csv",
+    STORAGE / "arca_compras_template.csv",
+]
 
 # Cabecera por defecto (formato NUEVO ARCA)
 DEFAULT_HEADERS: List[str] = [
@@ -52,6 +57,41 @@ DEFAULT_HEADERS: List[str] = [
     "Total IVA",
 ]
 
+DEFAULT_HEADERS_COMPRAS: List[str] = [
+    "Fecha de Emisión",
+    "Tipo de Comprobante",
+    "Punto de Venta",
+    "Número de Comprobante",
+    "Tipo Doc. Vendedor",
+    "Nro. Doc. Vendedor",
+    "Denominación Vendedor",
+    "Importe Total",
+    "Moneda Original",
+    "Tipo de Cambio",
+    "Importe No Gravado",
+    "Importe Exento",
+    "Crédito Fiscal Computable",
+    "Importe de Per. o Pagos a Cta. de Otros Imp. Nac.",
+    "Importe de Percepciones de Ingresos Brutos",
+    "Importe de Impuestos Municipales",
+    "Importe de Percepciones o Pagos a Cuenta de IVA",
+    "Importe de Impuestos Internos",
+    "Importe Otros Tributos",
+    "Neto Gravado IVA 0%",
+    "Neto Gravado IVA 2,5%",
+    "Importe IVA 2,5%",
+    "Neto Gravado IVA 5%",
+    "Importe IVA 5%",
+    "Neto Gravado IVA 10,5%",
+    "Importe IVA 10,5%",
+    "Neto Gravado IVA 21%",
+    "Importe IVA 21%",
+    "Neto Gravado IVA 27%",
+    "Importe IVA 27%",
+    "Total Neto Gravado",
+    "Total IVA",
+]
+
 
 @dataclass
 class ArcaRow:
@@ -65,12 +105,14 @@ class ArcaRow:
     iva_21: float | None = None
     importe_no_gravado: float | None = None
     deducciones_total: float | None = None
+    importe_otros_tributos: float | None = None
     retencion_iva: float | None = None
     importe_neto_a_pagar: float | None = None
     cuit_comprador: str | None = None
     denominacion_comprador: str | None = None
     coe_last8: str | None = None
     reportes: dict | None = None
+    deducciones_items: list[dict] | None = None
 
     def to_record(self, headers: Iterable[str]) -> list[str | int | float]:
         pv = (self.punto_venta or "").strip()
@@ -93,6 +135,7 @@ class ArcaRow:
         iva_105 = self.iva_105 or 0.0
         neto_21 = self.neto_21 or 0.0
         iva_21 = self.iva_21 or 0.0
+        importe_otros_tributos = self.importe_otros_tributos or 0.0
         neto_gravado_total = neto_105 + neto_21
         iva_total = iva_105 + iva_21
 
@@ -111,7 +154,7 @@ class ArcaRow:
             iva_21_val = 0.0 if no_iva_case else iva_21
         total_neto_gravado = neto_gravado_105 + neto_gravado_21
         total_iva = iva_105_val + iva_21_val
-        importe_total_calc = importe_no_gravado + total_neto_gravado + total_iva
+        importe_total_calc = importe_no_gravado + total_neto_gravado + total_iva + importe_otros_tributos
 
         mapping = {
             "fecha de emision": self.fecha_emision or "",
@@ -124,22 +167,44 @@ class ArcaRow:
             "tipo doc. comprador": "80",
             "nro. doc. comprador": self.cuit_comprador or "",
             "denominacion comprador": self.denominacion_comprador or "",
+            "codigo de documento del vendedor": "80",
+            "identificacion del vendedor": self.cuit_comprador or "",
+            "apellido y nombre o denominacion del vendedor": self.denominacion_comprador or "",
+            "tipo doc. vendedor": "80",
+            "nro. doc. vendedor": self.cuit_comprador or "",
+            "denominacion vendedor": self.denominacion_comprador or "",
+            "tipo doc. proveedor": "80",
+            "nro. doc. proveedor": self.cuit_comprador or "",
+            "denominacion proveedor": self.denominacion_comprador or "",
 
             "fecha de vencimiento del pago": "",
 
             "importe total": importe_total_calc,
+            "importe total de la operacion": importe_total_calc,
             "moneda original": "PES",
+            "moneda": "PES",
             "tipo de cambio": 1,
 
             "importe no gravado": importe_no_gravado,
+            "importe de conceptos que no integran el precio neto gravado": importe_no_gravado,
             "importe exento": 0,
+            "importe exento de iva": 0,
 
             "importe de per. o pagos a cta. de otros imp. nac.": 0,
+            "importe de percepciones o pagos a cuenta de iva": 0,
             "importe de percepciones de ingresos brutos": 0,
+            "importe de percepciones de impuestos municipales": 0,
             "importe de impuestos municipales": 0,
             "percepciÃ³n a no categorizados": 0,
             "importe de impuestos internos": 0,
-            "importe otros tributos": 0,
+            "cantidad de alicuotas": 0,
+            "codigo de operacion": "",
+            "credito fiscal computable": total_iva,
+            "otros tributos": importe_otros_tributos,
+            "importe otros tributos": importe_otros_tributos,
+            "cuit emisor/corredor": "",
+            "denominacion emisor/corredor": "",
+            "iva comision": 0,
 
             "neto gravado iva 10,5%": neto_gravado_105,
             "importe iva 10,5%": iva_105_val,
@@ -209,6 +274,27 @@ def load_headers(template: Path | None = None) -> list[str]:
                     pass
 
     return DEFAULT_HEADERS.copy()
+
+
+def load_headers_compras(template: Path | None = None) -> list[str]:
+    """Obtiene columnas ARCA para compras (usa plantilla si existe, si no, fallback)."""
+    candidates = []
+    if template:
+        candidates.append(template)
+    candidates.extend(COMPRAS_TEMPLATE_HINTS)
+
+    for hint in candidates:
+        if hint and hint.exists():
+            with hint.open("r", encoding="utf-8-sig", newline="") as f:
+                reader = csv.reader(f, delimiter=";")
+                try:
+                    headers = next(reader)
+                    if headers:
+                        return [h.strip() for h in headers]
+                except StopIteration:
+                    pass
+
+    return DEFAULT_HEADERS_COMPRAS.copy()
 
 
 def save_arca_csv(path: Path, headers: list[str], rows: list[list[str | int | float]]):

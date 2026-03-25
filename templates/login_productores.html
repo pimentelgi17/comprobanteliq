@@ -1,14 +1,13 @@
-{# templates/login_productores.html #}
 {% extends "base.html" %}
 
-{% block title %}Iniciar sesión | Productores{% endblock %}
+{% block title %}Iniciar sesion | Productores{% endblock %}
 {% block body_class %}auth-page auth-producer{% endblock %}
 
 {% block nav_links %}{% endblock %}
 
 {% block header_actions %}
   <div class="lang">
-    <span class="lang-flag" aria-hidden="true">🇦🇷</span>
+    <span class="lang-flag" aria-hidden="true">AR</span>
     <select class="lang-select" aria-label="Idioma">
       <option selected>ES</option>
       <option>PT</option>
@@ -18,7 +17,7 @@
 {% endblock %}
 
 {% block extra_css %}
-  <link rel="stylesheet" href="{{ url_for('static', path='css/auth.css') }}?v=20260301-1">
+  <link rel="stylesheet" href="{{ url_for('static', path='css/auth.css') }}?v=20260311-demo">
 {% endblock %}
 
 {% block content %}
@@ -26,53 +25,49 @@
   <div class="auth-left">
     <p class="auth-kicker">pimex agro</p>
     <h1 class="auth-title">
-      Control simple para<br />
-      <span class="auth-accent">productores</span> agro
+      Entra como <span class="auth-accent">productor</span>
     </h1>
+          <p class="auth-copy">Tu prueba gratis incluye 7 dias y hasta 10 liquidaciones.</p>
   </div>
 
   <div class="auth-right">
-    <div class="auth-card" role="form" aria-label="Formulario de inicio de sesión">
+    <div class="auth-card" role="form" aria-label="Formulario de inicio de sesion">
       <div class="auth-brand">
         <img class="auth-logo" src="{{ url_for('static', path='img/bienvenido.png') }}" alt="pimex agro" />
       </div>
 
-      <form class="auth-form" action="#" method="post">
+      {% if error %}
+        <div class="auth-alert">{{ error }}</div>
+      {% endif %}
+
+      <form class="auth-form" action="/login-productores" method="post">
         <label class="field">
           <span class="field-label">Email</span>
           <div class="field-control">
-            <span class="field-icon" aria-hidden="true">✉️</span>
-            <input class="field-input" type="email" name="email" placeholder="pimexample@campo.com" autocomplete="email" />
+            <span class="field-icon" aria-hidden="true">@</span>
+            <input class="field-input" type="email" name="email" placeholder="campo@empresa.com" autocomplete="email" required />
           </div>
         </label>
 
         <label class="field">
-          <span class="field-label">Contraseña</span>
+          <span class="field-label">Contrasena</span>
           <div class="field-control">
-            <span class="field-icon" aria-hidden="true">🔒</span>
-            <input class="field-input" id="password" type="password" name="password" placeholder="••••••••" autocomplete="current-password" />
-            <button class="field-action" type="button" data-toggle-password aria-label="Mostrar u ocultar contraseña">👁️</button>
+            <span class="field-icon" aria-hidden="true">*</span>
+            <input class="field-input" id="password" type="password" name="password" placeholder="Tu contrasena" autocomplete="current-password" required />
+            <button class="field-action" type="button" data-toggle-password aria-label="Mostrar u ocultar contrasena">Ver</button>
           </div>
-        </label>
-
-        <label class="check">
-          <input class="check-input" type="checkbox" name="remember" />
-          <span class="check-box" aria-hidden="true"></span>
-          <span class="check-label">Recordarme</span>
         </label>
 
         <button class="auth-submit" type="submit">Ingresar</button>
 
         <div class="auth-links">
-          <span class="muted">¿No tenés cuenta?</span>
-          <a href="#" class="auth-link" data-action="signup">Crear cuenta</a>
+          <span class="muted">No tenes cuenta?</span>
+          <a href="/registro" class="auth-link">Crear cuenta</a>
         </div>
-
-        <a href="#" class="auth-link auth-link--small" data-action="forgot">Olvidé mi contraseña</a>
       </form>
     </div>
   </div>
 </section>
 
-<script src="{{ url_for('static', path='js/auth.js') }}?v=20260301-1"></script>
+<script src="{{ url_for('static', path='js/auth.js') }}?v=20260311-demo"></script>
 {% endblock %}

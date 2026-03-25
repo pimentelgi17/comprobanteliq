@@ -9,6 +9,9 @@
   "numero_comprobante": "330128749595",
   "neto_105": 228918757.42,
   "iva_105": 24036469.53,
+  "neto_21": null,
+  "iva_21": null,
+  "importe_no_gravado": null,
   "deducciones": 690315.48,
   "deducciones_total": 690315.48,
   "retencion_iva": null,
@@ -16,5 +19,20 @@
   "cuit": "30506792165",
   "cuit_comprador": "30506792165",
   "denominacion": "CARGILL ANONIMA",
-  "denominacion_comprador": "CARGILL ANONIMA"
+  "denominacion_comprador": "CARGILL ANONIMA",
+  "reportes": {
+    "destino": "AMERICA",
+    "origen": "AMERICA-BUENOS AIRES",
+    "procedencia_mercaderia": "AMERICA-BUENOS AIRES",
+    "precio_tn": 330000.0,
+    "grano": "23 - SOJA",
+    "flete_tn": 47137.22,
+    "cantidad_kg": 841019.0,
+    "precio_kg": 272.19
+  },
+  "destino": "AMERICA",
+  "origen": "AMERICA-BUENOS AIRES",
+  "procedencia_mercaderia": "AMERICA-BUENOS AIRES",
+  "grano": "23 - SOJA",
+  "_pdf_sig": "105214:1772671298898565100"
 }

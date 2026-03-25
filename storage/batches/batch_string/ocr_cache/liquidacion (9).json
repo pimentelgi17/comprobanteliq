@@ -9,6 +9,9 @@
   "numero_comprobante": "330228688980",
   "neto_105": 5547875.93,
   "iva_105": 582526.97,
+  "neto_21": null,
+  "iva_21": null,
+  "importe_no_gravado": null,
   "deducciones": 138696.93,
   "deducciones_total": 138696.93,
   "retencion_iva": null,
@@ -16,5 +19,20 @@
   "cuit": "30716832054",
   "cuit_comprador": "30716832054",
   "denominacion": "ALLARIA AGRONEGOCIOS S. A.",
-  "denominacion_comprador": "ALLARIA AGRONEGOCIOS S. A."
+  "denominacion_comprador": "ALLARIA AGRONEGOCIOS S. A.",
+  "reportes": {
+    "destino": "AMERICA",
+    "origen": "AMERICA-BUENOS AIRES",
+    "procedencia_mercaderia": "AMERICA-BUENOS AIRES",
+    "precio_tn": 202929.0,
+    "grano": "19 - MAIZ",
+    "flete_tn": 0.0,
+    "cantidad_kg": 74134.0,
+    "precio_kg": 2.0
+  },
+  "destino": "AMERICA",
+  "origen": "AMERICA-BUENOS AIRES",
+  "procedencia_mercaderia": "AMERICA-BUENOS AIRES",
+  "grano": "19 - MAIZ",
+  "_pdf_sig": "67955:1772671298913016000"
 }

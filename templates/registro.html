@@ -1,4 +1,3 @@
-{# templates/registro.html #}
 {% extends "base.html" %}
 
 {% block title %}Crear cuenta | Pimex Agro{% endblock %}
@@ -8,7 +7,7 @@
 
 {% block header_actions %}
   <div class="lang">
-    <span class="lang-flag" aria-hidden="true">🇦🇷</span>
+    <span class="lang-flag" aria-hidden="true">AR</span>
     <select class="lang-select" aria-label="Idioma">
       <option selected>ES</option>
       <option>PT</option>
@@ -18,7 +17,7 @@
 {% endblock %}
 
 {% block extra_css %}
-  <link rel="stylesheet" href="{{ url_for('static', path='css/auth.css') }}?v=20260301-2">
+  <link rel="stylesheet" href="{{ url_for('static', path='css/auth.css') }}?v=20260311-demo">
 {% endblock %}
 
 {% block content %}
@@ -26,9 +25,9 @@
   <div class="auth-left">
     <p class="auth-kicker">pimex agro</p>
     <h1 class="auth-title">
-      Crear cuenta<br />
-      y empezar en <span class="auth-accent">minutos</span>
+      Crea tu cuenta y activa una <span class="auth-accent">prueba gratis de 7 dias</span>
     </h1>
+          <p class="auth-copy">Incluye hasta 10 liquidaciones de grano para probar la plataforma.</p>
   </div>
 
   <div class="auth-right">
@@ -37,53 +36,46 @@
         <img class="auth-logo" src="{{ url_for('static', path='img/bienvenido.png') }}" alt="pimex agro" />
       </div>
 
-      <form class="auth-form" action="#" method="post">
+      {% if error %}
+        <div class="auth-alert">{{ error }}</div>
+      {% endif %}
+
+      <form class="auth-form" action="/registro" method="post">
         <label class="field">
           <span class="field-label">Nombre</span>
           <div class="field-control">
-            <span class="field-icon" aria-hidden="true">👤</span>
-            <input class="field-input" type="text" name="name" placeholder="Tu nombre" autocomplete="name" />
+            <span class="field-icon" aria-hidden="true">N</span>
+            <input class="field-input" type="text" name="name" placeholder="Tu nombre" autocomplete="name" required />
           </div>
         </label>
 
         <label class="field">
           <span class="field-label">Email</span>
           <div class="field-control">
-            <span class="field-icon" aria-hidden="true">✉️</span>
-            <input class="field-input" type="email" name="email" placeholder="tuemail@dominio.com" autocomplete="email" />
+            <span class="field-icon" aria-hidden="true">@</span>
+            <input class="field-input" type="email" name="email" placeholder="tuemail@dominio.com" autocomplete="email" required />
           </div>
         </label>
 
         <label class="field">
-          <span class="field-label">Contraseña</span>
+          <span class="field-label">Contrasena</span>
           <div class="field-control">
-            <span class="field-icon" aria-hidden="true">🔒</span>
-            <input class="field-input" id="password" type="password" name="password" placeholder="••••••••" autocomplete="new-password" />
-            <button class="field-action" type="button" data-toggle-password aria-label="Mostrar u ocultar contraseña">👁️</button>
+            <span class="field-icon" aria-hidden="true">*</span>
+            <input class="field-input" id="password" type="password" name="password" placeholder="Minimo 6 caracteres" autocomplete="new-password" minlength="6" required />
+            <button class="field-action" type="button" data-toggle-password aria-label="Mostrar u ocultar contrasena">Ver</button>
           </div>
         </label>
 
-        <label class="field">
-          <span class="field-label">Perfil</span>
-          <div class="field-control">
-            <span class="field-icon" aria-hidden="true">🎭</span>
-            <select class="field-input" name="role" aria-label="Perfil">
-              <option value="accountant" selected>Contador</option>
-              <option value="producer">Productor</option>
-            </select>
-          </div>
-        </label>
-
-        <button class="auth-submit" type="submit">Crear cuenta</button>
+        <button class="auth-submit" type="submit">Crear cuenta y empezar prueba gratis</button>
 
         <div class="auth-links">
-          <span class="muted">¿Ya tenés cuenta?</span>
-          <a href="/login-contadores" class="auth-link">Iniciar sesión</a>
+          <span class="muted">Ya tenes cuenta?</span>
+          <a href="/ingresar" class="auth-link">Iniciar sesion</a>
         </div>
       </form>
     </div>
   </div>
 </section>
 
-<script src="{{ url_for('static', path='js/auth.js') }}?v=20260301-2"></script>
+<script src="{{ url_for('static', path='js/auth.js') }}?v=20260311-demo"></script>
 {% endblock %}
